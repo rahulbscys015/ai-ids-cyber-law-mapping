@@ -29,6 +29,14 @@ def test_build_payload_for_sample():
     assert "protocols" in payload["charts"]
 
 
+def test_build_payload_accepts_in_memory_live_frame():
+    frame = la.load_flows("sample", apply_rules=False).head(5)
+    payload = la.build_payload("live", frame_override=frame)
+    assert payload["meta"]["source"] == "live"
+    assert payload["meta"]["flowsAvailable"] == 5
+    assert len(payload["flows"]) == 5
+
+
 def test_missing_source_returns_empty_frame():
     assert la.load_flows("live").empty or len(la.load_flows("live")) >= 0
     import pytest

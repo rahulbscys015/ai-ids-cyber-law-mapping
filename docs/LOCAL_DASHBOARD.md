@@ -25,11 +25,13 @@ server; active sniffing is stopped and the last capture is flushed before exit.
 
 ## Static GitHub Pages view
 
-`https://rahulbscys015.github.io/ai-ids-dashboard/` contains the same static
-UI. The Sample, Real and Live buttons switch between data embedded in
-`dashboard/data.js`. Sniffing, block-rule management, analysis and report
-generation require the local server because a browser cannot capture packets
-or write files.
+The private `ai-ids-dashboard` repository contains the same static UI. Its
+intended Pages URL is `https://rahulbscys015.github.io/ai-ids-dashboard/`, but
+it is unavailable while the source repository is private on this account. You
+can preview the same files locally with any static server. The Sample, Real and
+Live buttons switch between data embedded in `dashboard/data.js`. Sniffing,
+block-rule management, analysis and report generation require the local server
+because a browser cannot capture packets or write files.
 
 ## Dashboard modes
 
@@ -64,17 +66,24 @@ matrix views.
 
 ## Start and stop local sniffing
 
-1. Select **Live local**.
-2. Optionally enter a capture interface and a BPF filter, for example
-   `tcp port 443` or `udp port 53`. Leave the interface blank for Scapy's
-   default.
-3. Set **Max packets** to `0` for continuous capture or a positive limit for a
-   bounded run.
-4. Click **Start sniffing**. The status chip and sniffer KPI update every two
-   seconds.
-5. Click **Stop** to end capture. The final snapshot is written to
-   `data/live_traffic.csv`, scored with the saved model and reflected in the
-   dashboard.
+1. Select **Live local**. Starting a capture clears previous live rows and
+   stale live reports so you only see the current run.
+2. Choose a capture interface from the suggestions or leave it blank for
+   Scapy's default. Windows friendly names such as `Wi-Fi` and `Ethernet` are
+   accepted and resolved to the correct Npcap interface automatically.
+3. Optionally enter a BPF filter, for example `tcp port 443` or `udp port 53`.
+4. Set **Seconds** to the capture window (default `15`) and **Max packets** to
+   `0` for no packet limit or a positive limit to stop earlier.
+5. Click **Start sniffing**. The traffic table, KPIs and charts refresh from
+   the in-memory capture every two seconds while sniffing is active, so rows
+   appear before the capture is stopped.
+6. Click **Stop**, or let the seconds/packet limit end the run automatically.
+   The final snapshot is written to `data/live_traffic.csv`, scored with the
+   saved model, and reflected in the dashboard and one-click report.
+
+To generate traffic for a test, browse a website, run `ping`, or send DNS
+requests while the capture is active. If no packets arrive, the dashboard says
+so instead of leaving an empty table unexplained.
 
 On Windows, raw capture needs Npcap and usually administrator rights. If the
 driver is missing, the dashboard shows the Scapy/Npcap error and remains usable

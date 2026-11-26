@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import shutil
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -25,7 +26,7 @@ from .local_analysis import (
     generate_report_bundle,
     sources,
 )
-from .sniffer import LiveSniffer
+from .sniffer import LiveSniffer, interface_choices
 
 DASHBOARD_DIR = PROJECT_ROOT / "dashboard"
 REPORTS_DIR = PROJECT_ROOT / "outputs" / "reports"
@@ -37,11 +38,23 @@ class LocalApp:
     def __init__(self) -> None:
         self.active_source = "sample"
         self.lock = threading.RLock()
-        self.sniffer = LiveSniffer(on_update=self._on_update)
+        self.sniffer = LiveSniffer(on_update=self._on_update, on_finish=self._on_finish)
         self.last_update: dict[str, Any] = {}
+        self.last_analysis: dict[str, Any] | None = None
 
     def _on_update(self, status: dict[str, Any]) -> None:
         self.last_update = status
+
+    def _on_finish(self, status: dict[str, Any]) -> None:
+        """Analyse a bounded capture automatically when Scapy stops it."""
+        with self.lock:
+            try:
+                self.last_analysis = analyze_source(
+                    "live",
+                    frame_override=self.sniffer.aggregator.snapshot(),
+                )
+            except Exception as exc:
+                self.sniffer._error = f"Capture finished but analysis failed: {exc}"
 
     def status(self) -> dict[str, Any]:
         available = {
@@ -65,7 +78,23 @@ class LocalApp:
         }
 
     def payload(self, source: str | None = None) -> dict[str, Any]:
-        return build_payload(source or self.active_source)
+        selected = source or self.active_source
+        if selected == "live" and self.sniffer.aggregator.packets_seen:
+            return build_payload(
+                selected,
+                frame_override=self.sniffer.aggregator.snapshot(),
+            )
+        return build_payload(selected)
+
+    @staticmethod
+    def clear_live_outputs() -> None:
+        """Remove stale live reports so a new capture starts cleanly."""
+        for path in (PROJECT_ROOT / "outputs" / "live_alerts.json",):
+            if path.exists():
+                path.unlink()
+        live_reports = PROJECT_ROOT / "outputs" / "live_reports"
+        if live_reports.exists():
+            shutil.rmtree(live_reports, ignore_errors=True)
 
 
 class LocalHandler(BaseHTTPRequestHandler):
@@ -164,6 +193,8 @@ class LocalHandler(BaseHTTPRequestHandler):
                 self._json({"ok": True})
             elif path == "/api/status":
                 self._json(self.app.status())
+            elif path == "/api/interfaces":
+                self._json({"interfaces": interface_choices()})
             elif path == "/api/dashboard":
                 source = (query.get("source") or [self.app.active_source])[0]
                 self._json(self.app.payload(source))
@@ -198,19 +229,35 @@ class LocalHandler(BaseHTTPRequestHandler):
                 self._json(response)
             elif path == "/api/analyze":
                 source = str(body.get("source") or self.app.active_source)
-                self._json(analyze_source(source, max_alerts=int(body.get("maxAlerts") or 200)))
+                frame_override = None
+                if source == "live" and self.app.sniffer.aggregator.packets_seen:
+                    self.app.sniffer.flush()
+                    frame_override = self.app.sniffer.aggregator.snapshot()
+                self._json(analyze_source(
+                    source,
+                    max_alerts=int(body.get("maxAlerts") or 200),
+                    frame_override=frame_override,
+                ))
             elif path == "/api/sniff/start":
-                self.app.sniffer.interface = body.get("interface") or None
-                self.app.sniffer.bpf_filter = str(body.get("filter") or "")
-                self.app.sniffer.max_packets = int(body.get("maxPackets") or 0)
-                self.app.sniffer.rules_path = None
-                self.app.sniffer.aggregator.block_rules_path = None
-                self._json(self.app.sniffer.start())
+                with self.app.lock:
+                    self.app.sniffer.reset()
+                    self.app.clear_live_outputs()
+                    self.app.sniffer.interface = body.get("interface") or None
+                    self.app.sniffer.bpf_filter = str(body.get("filter") or "")
+                    self.app.sniffer.max_packets = int(body.get("maxPackets") or 0)
+                    self.app.sniffer.duration = int(body.get("duration") or 0)
+                    self.app.sniffer.rules_path = None
+                    self.app.sniffer.aggregator.block_rules_path = None
+                    started = self.app.sniffer.start()
+                self._json(started)
             elif path == "/api/sniff/stop":
                 status = self.app.sniffer.stop()
                 result: dict[str, Any] = {"status": status}
                 if status["packets_seen"]:
-                    result["analysis"] = analyze_source("live")
+                    result["analysis"] = analyze_source(
+                        "live",
+                        frame_override=self.app.sniffer.aggregator.snapshot(),
+                    )
                 self._json(result)
             elif path == "/api/report":
                 source = str(body.get("source") or self.app.active_source)

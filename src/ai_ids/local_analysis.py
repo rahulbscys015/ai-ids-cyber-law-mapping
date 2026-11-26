@@ -194,11 +194,19 @@ def analyze_source(
     source: str,
     max_alerts: int = 200,
     model_dir: Path | str | None = None,
+    frame_override: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
     """Score a source CSV, persist reports and return generated paths."""
     if source not in SOURCE_CONFIG:
         raise ValueError(f"unknown source: {source}")
-    frame = load_flows(source, apply_rules=False)
+    if frame_override is not None:
+        frame = frame_override.copy()
+        if LABEL_COLUMN not in frame.columns:
+            frame[LABEL_COLUMN] = "normal"
+        if ATTACK_COLUMN not in frame.columns:
+            frame[ATTACK_COLUMN] = "unknown"
+    else:
+        frame = load_flows(source, apply_rules=False)
     if frame.empty:
         raise ValueError(f"No flows available for source '{source}'. Capture traffic or choose another source.")
     config = SOURCE_CONFIG[source]
@@ -280,15 +288,30 @@ def _value_counts(frame: pd.DataFrame, column: str, limit: int = 10) -> dict[str
     return {str(key): int(value) for key, value in counts.items()}
 
 
-def build_payload(source: str, traffic_limit: int = 2500) -> dict[str, Any]:
-    """Build the dashboard payload for one data source."""
+def build_payload(
+    source: str,
+    traffic_limit: int = 2500,
+    frame_override: pd.DataFrame | None = None,
+) -> dict[str, Any]:
+    """Build the dashboard payload for one data source.
+
+    ``frame_override`` lets the local server render in-memory live flows while a
+    capture is still running, before they are flushed to CSV.
+    """
     if source not in SOURCE_CONFIG:
         raise ValueError(f"unknown source: {source}")
     config = SOURCE_CONFIG[source]
     alerts_doc = _load_json(_find_output(source, "alerts")) or {"alerts": [], "summary": {}}
     evaluation = _load_json(_find_output(source, "evaluation")) or _default_evaluation()
     summary = alerts_doc.get("summary", {}) or {}
-    frame = load_flows(source)
+    if frame_override is not None:
+        frame = frame_override.copy()
+        if LABEL_COLUMN not in frame.columns:
+            frame[LABEL_COLUMN] = "normal"
+        if ATTACK_COLUMN not in frame.columns:
+            frame[ATTACK_COLUMN] = "unknown"
+    else:
+        frame = load_flows(source)
     flows = frame.head(traffic_limit).copy() if traffic_limit else frame
 
     flow_records: list[dict[str, Any]] = []

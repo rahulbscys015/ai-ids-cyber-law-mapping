@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from ai_ids.sniffer import EXTRA_COLUMNS, FlowAggregator, LiveSniffer, payload_entropy
+from ai_ids import sniffer as sniffer_module
+from ai_ids.sniffer import (
+    EXTRA_COLUMNS,
+    FlowAggregator,
+    LiveSniffer,
+    payload_entropy,
+    resolve_interface,
+)
 from ai_ids.data import FEATURE_COLUMNS
 
 
@@ -84,3 +91,84 @@ def test_capture_thread_failure_is_reported():
     status = sniffer.status()
     assert status["running"] is False
     assert "Capture thread stopped" in status["error"]
+
+
+def test_bounded_capture_triggers_finish_callback(tmp_path):
+    finished: list[dict] = []
+    sniffer = LiveSniffer(output=tmp_path / "live.csv", on_finish=lambda status: finished.append(status))
+    sniffer._handle_packet(packet())
+
+    class DoneSniffer:
+        running = False
+
+        def join(self):
+            return None
+
+        def stop(self):
+            return None
+
+    sniffer._sniffer = DoneSniffer()
+    sniffer._manual_stop = False
+    sniffer._run_sniffer()
+    assert len(finished) == 1
+    assert finished[0]["packets_seen"] == 1
+    assert (tmp_path / "live.csv").exists()
+
+
+def test_friendly_interface_name_is_resolved(monkeypatch):
+    canonical = "\\Device\\NPF_{3EFA59E9-9B85-464F-B266-6B22126857C3}"
+    monkeypatch.setattr(sniffer_module, "interface_choices", lambda: [{
+        "value": canonical,
+        "label": "Wi-Fi (192.168.100.60)",
+        "name": "Wi-Fi",
+        "description": "Intel(R) Dual Band Wireless-AC 8265",
+        "guid": "3EFA59E9-9B85-464F-B266-6B22126857C3",
+    }])
+    resolved, error = resolve_interface("Wi-Fi")
+    assert error == ""
+    assert resolved == canonical
+    resolved, error = resolve_interface("missing-adapter")
+    assert resolved is None
+    assert "Available interfaces" in error
+
+
+def test_duration_is_passed_to_scapy(monkeypatch):
+    import scapy.all
+
+    captured: dict[str, object] = {}
+
+    class FakeAsyncSniffer:
+        running = True
+
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+            self.running = True
+
+        def start(self):
+            self.running = True
+
+        def join(self):
+            self.running = False
+
+        def stop(self):
+            self.running = False
+
+    monkeypatch.setattr(scapy.all, "AsyncSniffer", FakeAsyncSniffer)
+    monkeypatch.setattr(sniffer_module, "resolve_interface", lambda value: (None, ""))
+
+    sniffer = LiveSniffer(duration=7)
+    sniffer.start()
+    assert captured["timeout"] == 7.0
+    assert sniffer.status()["duration"] == 7
+
+
+def test_reset_clears_live_state(tmp_path):
+    target = tmp_path / "live.csv"
+    sniffer = LiveSniffer(output=target)
+    sniffer._handle_packet(packet())
+    assert not sniffer.aggregator.snapshot().empty
+    sniffer.reset()
+    assert sniffer.aggregator.snapshot().empty
+    assert sniffer.status()["packets_seen"] == 0
+    assert target.exists()
+    assert ",".join(FEATURE_COLUMNS + EXTRA_COLUMNS) in target.read_text(encoding="utf-8")

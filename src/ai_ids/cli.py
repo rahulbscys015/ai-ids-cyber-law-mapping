@@ -119,6 +119,8 @@ def _build_parser() -> argparse.ArgumentParser:
     sniff_parser.add_argument("--interface", default=None)
     sniff_parser.add_argument("--filter", default="")
     sniff_parser.add_argument("--max-packets", type=int, default=0)
+    sniff_parser.add_argument("--duration", type=int, default=0, help="Stop after this many seconds (0 = unlimited)")
+    sniff_parser.add_argument("--list-interfaces", action="store_true")
     sniff_parser.set_defaults(func=cmd_sniff)
 
     return parser
@@ -323,11 +325,17 @@ def cmd_report(args: argparse.Namespace) -> None:
 
 def cmd_sniff(args: argparse.Namespace) -> None:
     import time
-    from .sniffer import LiveSniffer
+    from .sniffer import LiveSniffer, interface_choices
+
+    if args.list_interfaces:
+        print(json.dumps(interface_choices(), indent=2))
+        return
+
     sniffer = LiveSniffer(
         interface=args.interface,
         bpf_filter=args.filter,
         max_packets=args.max_packets,
+        duration=args.duration,
     )
     status = sniffer.start()
     print(json.dumps(status, indent=2))

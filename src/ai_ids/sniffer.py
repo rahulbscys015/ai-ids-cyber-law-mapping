@@ -12,10 +12,11 @@ import json
 import math
 import threading
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable
 
 import pandas as pd
 
@@ -39,6 +40,94 @@ EXTRA_COLUMNS = [
     "timestamp", "src_ip", "dst_ip", "src_port", "dst_port", "protocol",
     "packet_count", "blocked", "matched_rules", "info",
 ]
+
+
+def interface_choices() -> list[dict[str, str]]:
+    """Return Scapy interfaces with friendly labels and canonical values.
+
+    Windows exposes GUID-style NPF names through ``get_if_list()`` while users
+    normally think in terms of names such as ``Wi-Fi`` or ``Ethernet``. This
+    helper collects both forms so the dashboard can offer a usable list and the
+    sniffer can resolve either spelling.
+    """
+    try:
+        from scapy.all import get_if_list
+
+        values = [str(value) for value in get_if_list()]
+    except Exception:
+        values = []
+
+    choices: list[dict[str, str]] = []
+    seen: set[str] = set()
+
+    try:
+        from scapy.arch import get_windows_if_list
+
+        details = get_windows_if_list()
+    except Exception:
+        details = []
+
+    for item in details:
+        if not isinstance(item, Mapping):
+            continue
+        name = str(item.get("name") or "").strip()
+        description = str(item.get("description") or "").strip()
+        guid = str(item.get("guid") or "").strip()
+        addresses = [str(ip) for ip in (item.get("ips") or []) if ip]
+        value = f"\\Device\\NPF_{guid}" if guid else name
+        label = name or description or value
+        if addresses:
+            label = f"{label} ({', '.join(addresses[:2])})"
+        key = value.lower()
+        if key not in seen:
+            choices.append({
+                "value": value,
+                "label": label,
+                "name": name,
+                "description": description,
+                "guid": guid.strip("{}"),
+            })
+            seen.add(key)
+
+    for value in values:
+        key = value.lower()
+        if key not in seen:
+            choices.append({
+                "value": value,
+                "label": value,
+                "name": value,
+                "description": "",
+                "guid": "",
+            })
+            seen.add(key)
+    return choices
+
+
+def resolve_interface(requested: str | None) -> tuple[str | None, str]:
+    """Resolve a user-supplied interface name to a canonical Scapy value.
+
+    Returns ``(canonical_value, error)``. An empty request means the Scapy
+    default interface and produces no error.
+    """
+    if not requested or not requested.strip():
+        return None, ""
+    needle = requested.strip().lower()
+    haystacks = interface_choices()
+    if haystacks:
+        for choice in haystacks:
+            candidates = [choice["value"], choice["label"], choice["name"], choice["description"], choice["guid"]]
+            if any(needle == candidate.lower() for candidate in candidates if candidate):
+                return choice["value"], ""
+        for choice in haystacks:
+            candidates = [choice["value"], choice["label"], choice["name"], choice["description"], choice["guid"]]
+            if any(needle in candidate.lower() for candidate in candidates if candidate):
+                return choice["value"], ""
+        preview = ", ".join(choice["label"] for choice in haystacks[:4]) or "none detected"
+        return None, (
+            f"Could not start capture: interface {requested!r} was not found. "
+            f"Available interfaces: {preview}. Leave the interface blank to use the default."
+        )
+    return requested.strip(), ""
 
 
 def payload_entropy(payload: bytes) -> float:
@@ -208,22 +297,41 @@ class LiveSniffer:
     interface: str | None = None
     bpf_filter: str = ""
     max_packets: int = 0
+    duration: int = 0
     rules_path: Path | None = None
     on_update: Callable[[dict[str, Any]], None] | None = None
+    on_finish: Callable[[dict[str, Any]], None] | None = None
     aggregator: FlowAggregator = field(default_factory=FlowAggregator)
     _sniffer: Any = None
     _thread: threading.Thread | None = None
     _error: str = ""
+    _manual_stop: bool = field(default=False, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.aggregator.block_rules_path = self.rules_path
         self.aggregator.flush_interval = max(int(self.aggregator.flush_interval), 1)
+
+    def flush(self) -> Path:
+        """Persist the in-memory capture snapshot for live analysis."""
+        return self.aggregator.write(self.output)
+
+    def reset(self) -> None:
+        """Stop any capture and clear previous live capture state."""
+        self.stop()
+        with self.aggregator._lock:
+            self.aggregator._flows.clear()
+            self.aggregator._port_sets.clear()
+            self.aggregator.packets_seen = 0
+            self.aggregator.packets_blocked = 0
+        self._error = ""
+        self.flush()
 
     def status(self) -> dict[str, Any]:
         return {
             "running": bool(self._sniffer and getattr(self._sniffer, "running", False)),
             "interface": self.interface or "default",
             "filter": self.bpf_filter or "(none)",
+            "duration": int(self.duration),
             "packets_seen": self.aggregator.packets_seen,
             "packets_blocked": self.aggregator.packets_blocked,
             "flows": len(self.aggregator._flows),
@@ -334,42 +442,38 @@ class LiveSniffer:
         finally:
             if self._sniffer is sniffer:
                 self._sniffer = None
+            if not self._manual_stop and self.aggregator.packets_seen and self.on_finish:
+                try:
+                    self.flush()
+                    self.on_finish(self.status())
+                except Exception as exc:
+                    self._error = f"Capture finished but analysis failed: {exc}"
 
     def start(self) -> dict[str, Any]:
         """Start capture in a background thread. Errors are returned, not raised."""
         if self.status()["running"]:
             return self.status()
         self._error = ""
+        self._manual_stop = False
         try:
-            from scapy.all import AsyncSniffer, get_if_list
+            from scapy.all import AsyncSniffer
         except Exception as exc:
             self._error = f"Scapy unavailable: {exc}"
             return self.status()
 
-        if self.interface:
-            requested = self.interface.strip()
-            try:
-                available = [str(name) for name in get_if_list()]
-            except Exception:
-                available = []
-            if available and not any(
-                requested.lower() == name.lower() or requested.lower() in name.lower()
-                for name in available
-            ):
-                preview = ", ".join(available[:3]) or "none detected"
-                self._error = (
-                    f"Could not start capture: interface {requested!r} was not found. "
-                    f"Available Scapy interfaces: {preview}. Leave the interface blank "
-                    "to use the default."
-                )
-                return self.status()
+        resolved, error = resolve_interface(self.interface)
+        if error:
+            self._error = error
+            return self.status()
+        self.interface = resolved
 
         try:
             self._sniffer = AsyncSniffer(
-                iface=self.interface or None,
+                iface=resolved,
                 filter=self.bpf_filter or None,
                 prn=self._handle_packet,
                 count=int(self.max_packets) or 0,
+                timeout=float(self.duration) or None,
             )
             self._sniffer.start()
             self._thread = threading.Thread(target=self._run_sniffer, daemon=True)
@@ -384,6 +488,7 @@ class LiveSniffer:
 
     def stop(self) -> dict[str, Any]:
         """Stop capture and flush the final snapshot."""
+        self._manual_stop = True
         if self._sniffer:
             try:
                 self._sniffer.stop()

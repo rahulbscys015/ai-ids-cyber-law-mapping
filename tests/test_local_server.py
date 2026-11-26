@@ -29,18 +29,28 @@ def running_server(monkeypatch):
 
     monkeypatch.setattr(ls, "add_rule", fake_add)
     monkeypatch.setattr(ls, "remove_rule", fake_remove)
-    monkeypatch.setattr(ls, "build_payload", lambda source, **kwargs: {
-        "meta": {"source": source, "sourceLabel": source, "totalFlows": 10,
-                 "flaggedFlows": 2, "anomalyRate": .2, "threshold": .5,
-                 "alertsReported": 1, "flowsAvailable": 10, "flowsInTable": 10,
-                 "disclaimer": "test"},
-        "metrics": {"f1": .9},
-        "charts": {},
-        "alerts": [],
-        "flows": [{"rowIndex": 0, "no": 1, "protocol": "TCP", "label": "normal", "blocked": False}],
-    })
+    build_calls: list[tuple[str, dict]] = []
+
+    def fake_build_payload(source, **kwargs):
+        build_calls.append((source, kwargs))
+        return {
+            "meta": {"source": source, "sourceLabel": source, "totalFlows": 10,
+                     "flaggedFlows": 2, "anomalyRate": .2, "threshold": .5,
+                     "alertsReported": 1, "flowsAvailable": 10, "flowsInTable": 10,
+                     "disclaimer": "test"},
+            "metrics": {"f1": .9},
+            "charts": {},
+            "alerts": [],
+            "flows": [{"rowIndex": 0, "no": 1, "protocol": "TCP", "label": "normal", "blocked": False}],
+        }
+
+    monkeypatch.setattr(ls, "build_payload", fake_build_payload)
+    monkeypatch.setattr(ls, "interface_choices", lambda: [
+        {"value": "\\Device\\NPF_{TEST}", "label": "Test NIC (192.0.2.1)"}
+    ])
 
     server = ls.create_server("127.0.0.1", 0)
+    server.build_calls = build_calls
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     yield server, rules
@@ -109,3 +119,19 @@ def test_firewall_endpoint(running_server):
     })
     assert status == 200
     assert "remoteip=192.0.2.5" in body["commands"][0]
+
+
+def test_interfaces_endpoint(running_server):
+    server, _ = running_server
+    status, body = request(server, "GET", "/api/interfaces")
+    assert status == 200
+    assert body["interfaces"][0]["label"] == "Test NIC (192.0.2.1)"
+
+
+def test_live_payload_uses_in_memory_flows(running_server):
+    server, _ = running_server
+    server.app.sniffer.aggregator.packets_seen = 1
+    status, body = request(server, "GET", "/api/dashboard?source=live")
+    assert status == 200 and body["meta"]["source"] == "live"
+    live_calls = [kwargs for source, kwargs in server.build_calls if source == "live"]
+    assert live_calls and live_calls[-1].get("frame_override") is not None

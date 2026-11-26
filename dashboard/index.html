@@ -43,7 +43,8 @@
       </div>
       <div class="control-group grow">
         <span class="control-label">Capture interface</span>
-        <input id="interface" type="text" placeholder="default (leave blank)" aria-label="Capture interface">
+        <input id="interface" type="text" list="interface-options" placeholder="default (leave blank)" aria-label="Capture interface">
+        <datalist id="interface-options"></datalist>
       </div>
       <div class="control-group grow">
         <span class="control-label">BPF filter</span>
@@ -52,6 +53,10 @@
       <div class="control-group small">
         <span class="control-label">Max packets</span>
         <input id="max-packets" type="number" min="0" value="0" aria-label="Maximum packets">
+      </div>
+      <div class="control-group small">
+        <span class="control-label">Seconds</span>
+        <input id="capture-seconds" type="number" min="0" max="3600" value="15" aria-label="Capture duration in seconds">
       </div>
       <div class="control-actions">
         <button type="button" class="btn-primary" id="sniff-start">Start sniffing</button>

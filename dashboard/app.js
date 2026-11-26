@@ -32,6 +32,7 @@
   let status = { sniffing: { running: false }, blockRules: [], sources: {} };
   let charts = [];
   let toastTimer = null;
+  let interfaceLoaded = false;
 
   if (typeof Chart !== "undefined") {
     Chart.defaults.color = COLORS.muted;
@@ -454,6 +455,22 @@
     });
   }
 
+  async function loadInterfaces() {
+    if (!backend || interfaceLoaded) return;
+    try {
+      const result = await api("/api/interfaces");
+      const list = $("#interface-options");
+      list.innerHTML = (result.interfaces || []).map((item) => {
+        const value = String(item.value || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        const label = String(item.label || item.value || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        return `<option value="${value}" label="${label}"></option>`;
+      }).join("");
+      interfaceLoaded = true;
+    } catch (error) {
+      interfaceLoaded = false;
+    }
+  }
+
   async function refreshStatus() {
     if (!expectsBackend) {
       backend = false;
@@ -469,6 +486,7 @@
       backend = true;
       $("#app-status").innerHTML = '<span class="pulse"></span> Local backend connected';
       $("#control-hint").textContent = "Local mode active. Sniffing, filtering, analysis, blocking and one-click reports are available.";
+      await loadInterfaces();
       const report = status.latestReport;
       if (report && report.zip) {
         $("#download-report").href = `/api/download?name=${encodeURIComponent(report.zip.split(/[\\/]/).pop())}`;
@@ -542,7 +560,8 @@
         const result = await post("/api/sniff/start", {
           interface: $("#interface").value.trim(),
           filter: $("#capture-filter").value.trim(),
-          maxPackets: parseInt($("#max-packets").value || "0", 10)
+          maxPackets: parseInt($("#max-packets").value || "0", 10),
+          duration: parseInt($("#capture-seconds").value || "0", 10)
         });
         toast(result.error || "Sniffing started");
         await refreshStatus();
@@ -552,12 +571,17 @@
           try {
             const current = await api("/api/status");
             status = current;
-            renderMeta();
-            renderRules();
+            if (activeSource === "live") {
+              payload = await api("/api/dashboard?source=live");
+            }
+            renderAll();
             if (!current.sniffing.running) {
               clearInterval(poll);
+              await refreshStatus();
               await reloadPayload();
-              toast("Capture stopped and live traffic analysed");
+              toast(current.sniffing.packets_seen
+                ? `Capture stopped · ${num(current.sniffing.flows)} flows analysed`
+                : "Capture stopped with no packets. Generate traffic and retry.");
             }
           } catch (error) { clearInterval(poll); }
         }, 2000);
@@ -568,10 +592,12 @@
       if (!backend) return;
       try {
         const result = await post("/api/sniff/stop", {});
-        toast("Sniffing stopped; live traffic analysed");
         await refreshStatus();
         await reloadPayload();
         if (result.status && result.status.error) toast(result.status.error, true);
+        else toast(result.status && result.status.packets_seen
+          ? `Sniffing stopped · ${num(result.status.flows)} flows analysed`
+          : "Sniffing stopped with no packets");
       } catch (error) { toast(error.message, true); }
     });
 

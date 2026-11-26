@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from ai_ids.local_analysis import build_payload, sources  # noqa: E402
+from ai_ids.local_analysis import build_payload, load_flows, sources  # noqa: E402
 
 DASHBOARD = ROOT / "dashboard"
 
@@ -24,7 +24,17 @@ def main() -> None:
     payloads: dict[str, dict] = {}
     for source in sources():
         try:
-            payloads[source] = build_payload(source, traffic_limit=2500)
+            if source == "live":
+                # Static hosting must never embed packets captured on a user's
+                # machine. Keep the live view empty until a local backend run.
+                empty = load_flows("live").iloc[0:0]
+                payloads[source] = build_payload(
+                    source,
+                    traffic_limit=2500,
+                    frame_override=empty,
+                )
+            else:
+                payloads[source] = build_payload(source, traffic_limit=2500)
         except Exception as exc:
             payloads[source] = {
                 "meta": {
