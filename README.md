@@ -112,6 +112,39 @@ These figures apply to the synthetic evaluation dataset. Detector settings and t
 
 A demo run over 2,900 flows flagged 920 anomalies across all six attack classes: 300 Critical, 450 High and 170 Medium. The 20 `unknown` alerts are benign flows above the calibrated threshold and are routed for manual triage.
 
+## Screenshots and charts
+
+### Live dashboard
+
+![AI-IDS dashboard overview](docs/screenshots/dashboard_overview.png)
+
+<details>
+<summary>Full-page dashboard</summary>
+
+![AI-IDS full dashboard](docs/screenshots/dashboard_full_page.png)
+
+</details>
+
+<details>
+<summary>Alert detail with explanation and legal mapping</summary>
+
+![AI-IDS alert detail](docs/screenshots/dashboard_alert_detail.png)
+
+</details>
+
+### Static graphs
+
+| Chart | Preview |
+| --- | --- |
+| Traffic and detections | ![Traffic and detections](docs/graphs/traffic_and_detections.png) |
+| Attack categories | ![Attack categories](docs/graphs/attack_categories.png) |
+| Severity distribution | ![Severity distribution](docs/graphs/severity_distribution.png) |
+| Framework coverage | ![Framework coverage](docs/graphs/framework_coverage.png) |
+| Model metrics | ![Model metrics](docs/graphs/model_metrics.png) |
+| Confusion matrix | ![Confusion matrix](docs/graphs/confusion_matrix.png) |
+
+Regenerate these images with `python scripts/build_graph_images.py`.
+
 ## Example alert (abridged)
 
 ```json
