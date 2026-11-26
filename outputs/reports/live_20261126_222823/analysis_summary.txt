@@ -1,9 +1,0 @@
-AI-IDS local analysis summary
-Generated: 2026-11-26T22:28:23+00:00
-Source: live
-Flows analysed: 11
-Flagged flows: 1
-Anomaly rate: 9.09%
-Decision threshold: 0.5376
-Block rules configured: 0
-Legal mapping is indicative technical triage only and is not legal advice.
