@@ -2,6 +2,8 @@
 
 Machine-learning anomaly detection with explainable alerts mapped to cybersecurity law and compliance requirements.
 
+**Live web dashboard:** [https://rahulbscys015.github.io/ai-ids-dashboard/](https://rahulbscys015.github.io/ai-ids-dashboard/)
+
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange.svg)](https://scikit-learn.org/)
 [![Tests](https://img.shields.io/badge/tests-27%20passed-brightgreen.svg)](#testing)

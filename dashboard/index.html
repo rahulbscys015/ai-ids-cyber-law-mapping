@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-IDS SOC Dashboard</title>
+  <meta name="description" content="Interactive SOC dashboard for the AI-Based Intrusion Detection System: traffic, attack categories, severity, compliance mapping and model performance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">AI</div>
+      <div>
+        <h1>AI-IDS <span>SOC Dashboard</span></h1>
+        <p>Hybrid anomaly + classification detection with explainable cyber-law mapping</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status"><span class="pulse"></span> Demo run verified</div>
+      <a class="btn-ghost" id="repo-link" href="https://github.com/rahulbscys015/ai-ids-cyber-law-mapping" target="_blank" rel="noopener">View source</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="meta-strip" aria-label="Run information">
+      <div><span class="meta-label">Generated</span><strong id="meta-generated">—</strong></div>
+      <div><span class="meta-label">Dataset</span><strong>Synthetic network flows · deterministic</strong></div>
+      <div><span class="meta-label">Detector</span><strong>Isolation Forest + Random Forest</strong></div>
+      <div><span class="meta-label">Confidence gate</span><strong>0.75</strong></div>
+    </section>
+
+    <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+    <section class="charts-grid">
+      <article class="card wide">
+        <div class="card-head">
+          <div>
+            <h2>Traffic &amp; detections</h2>
+            <p>Network flows by observation window, with attack flows highlighted</p>
+          </div>
+          <div class="legend-note"><i class="dot dot-normal"></i> Normal <i class="dot dot-attack"></i> Attack</div>
+        </div>
+        <div class="canvas-wrap tall"><canvas id="trafficChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Attack categories</h2>
+            <p>Flagged flows by classified attack type</p>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="categoryChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Severity mix</h2>
+            <p>Escalation based on category and anomaly margin</p>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="severityChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Framework coverage</h2>
+            <p>Alerts mapped to control and statutory references</p>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="frameworkChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Model performance</h2>
+            <p>Held-out 70/30 stratified evaluation</p>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="performanceChart"></canvas></div>
+        <div class="metrics-row" id="metrics-row"></div>
+      </article>
+
+      <article class="card confusion-card">
+        <div class="card-head">
+          <div>
+            <h2>Confusion matrix</h2>
+            <p>Held-out test set · 870 flows</p>
+          </div>
+        </div>
+        <div id="confusion" class="confusion"></div>
+      </article>
+    </section>
+
+    <section class="card alerts-card">
+      <div class="card-head alerts-head">
+        <div>
+          <h2>Alert feed</h2>
+          <p id="alerts-caption">Showing reported alerts with analyst explanations</p>
+        </div>
+        <div class="filters">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="Search ID, type, technique, feature…" aria-label="Search alerts">
+          </label>
+          <select id="severity-filter" aria-label="Filter by severity"><option value="">All severities</option></select>
+          <select id="type-filter" aria-label="Filter by attack type"><option value="">All attack types</option></select>
+          <select id="source-filter" aria-label="Filter by detection source"><option value="">All detectors</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="alerts-table">
+          <thead>
+            <tr>
+              <th>Alert ID</th><th>Severity</th><th>Classification</th><th>Detector</th>
+              <th>Score</th><th>Confidence</th><th>Primary driver</th><th>MITRE</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="alerts-body"></tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span id="visible-count"></span><span>Click an alert for full explanation and legal mapping</span></div>
+    </section>
+
+    <footer>
+      <p><strong>Disclaimer:</strong> <span id="disclaimer"></span></p>
+      <p>Built by Rahul Kumar · <a id="profile-link" href="https://github.com/rahulbscys015" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+  </main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-backdrop" data-close></div>
+    <div class="drawer-panel">
+      <button class="drawer-close" type="button" data-close aria-label="Close details">×</button>
+      <div id="drawer-content"></div>
+    </div>
+  </aside>
+</body>
+</html>
