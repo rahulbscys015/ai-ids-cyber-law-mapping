@@ -24,9 +24,11 @@ python scripts/one_click_local.py --port 8765
 python -m ai_ids local --port 8765 --open
 ```
 
-Open `http://127.0.0.1:8765/`. The local server uses only the Python standard
-library for HTTP, so FastAPI, uvicorn and Node are not required. Live capture
-uses Scapy; on Windows it needs Npcap and usually administrator rights.
+Open `http://127.0.0.1:8765/`. If you choose a different port, append
+`?backend=1` to the URL so the static-facing UI enables local APIs. The local
+server uses only the Python standard library for HTTP, so FastAPI, uvicorn and
+Node are not required. Live capture uses Scapy; on Windows it needs Npcap and
+usually administrator rights.
 
 See [docs/LOCAL_DASHBOARD.md](docs/LOCAL_DASHBOARD.md) for the full workflow.
 

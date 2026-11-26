@@ -18,9 +18,10 @@ Or directly:
 python -m ai_ids local --port 8765 --open
 ```
 
-Open `http://127.0.0.1:8765/` if the browser does not open automatically. Use
-Ctrl+C in the terminal to stop the server; active sniffing is stopped and the
-last capture is flushed before exit.
+Open `http://127.0.0.1:8765/` if the browser does not open automatically. If
+you run the server on a different port, append `?backend=1` to the URL so the
+static-facing UI enables local APIs. Use Ctrl+C in the terminal to stop the
+server; active sniffing is stopped and the last capture is flushed before exit.
 
 ## Static GitHub Pages view
 

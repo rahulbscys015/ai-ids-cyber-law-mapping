@@ -28,6 +28,7 @@
   let activeSource = root.activeSource || "sample";
   let payload = root.sources ? (root.sources[activeSource] || root.sources.sample) : root;
   let backend = false;
+  const expectsBackend = location.port === "8765" || new URLSearchParams(location.search).has("backend");
   let status = { sniffing: { running: false }, blockRules: [], sources: {} };
   let charts = [];
   let toastTimer = null;
@@ -454,6 +455,15 @@
   }
 
   async function refreshStatus() {
+    if (!expectsBackend) {
+      backend = false;
+      status = { sniffing: { running: false }, blockRules: [], sources: {} };
+      $("#app-status").innerHTML = '<span class="pulse pulse-static"></span> Static view';
+      $("#control-hint").textContent = "Static view. Run: python -m ai_ids local --open  for sniffing, blocking and one-click reports.";
+      renderMeta();
+      renderRules();
+      return;
+    }
     try {
       status = await api("/api/status");
       backend = true;
