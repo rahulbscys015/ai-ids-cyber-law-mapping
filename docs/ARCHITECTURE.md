@@ -106,9 +106,16 @@ ai_ids.local_server (ThreadingHTTPServer)
 | --- | --- |
 | `/api/status`, `/api/dashboard`, `/api/traffic` | Source state, dashboard payload and Wireshark-like flow filtering |
 | `/api/source`, `/api/analyze` | Switch between sample, real and live sources and rescore flows |
-| `/api/sniff/start`, `/api/sniff/stop` | Start or stop local capture safely; stopping flushes and analyses the CSV |
+| `/api/sniff/start`, `/api/sniff/stop` | Start or stop local capture safely from any source; the UI switches to Live local and stopping flushes and analyses the CSV |
 | `/api/block/*` | Add, remove, test and translate block rules into OS firewall commands |
 | `/api/report`, `/api/download` | Generate a timestamped bundle and download the ZIP |
+
+Sample and Real dashboard payloads are cached in memory and invalidated when
+their CSV, report JSON or block-rule inputs change. This keeps source switching
+fast and avoids rescoring 28,000 NSL-KDD flows on every request. The dashboard
+enables local controls as soon as `/api/status` succeeds, before the slower
+`/api/interfaces` scan completes, and ignores stale source responses so a late
+Real payload cannot overwrite a newer Live capture view.
 
 The server never changes host firewall state. True host-level enforcement is a
 separate administrator/root action using the generated `netsh` or `iptables`

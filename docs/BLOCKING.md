@@ -37,7 +37,9 @@ Example:
 2. Open the **Block rules** panel.
 3. Choose a field, operator, value and action, then click **Add rule**.
 4. Matching existing flows are highlighted immediately as `BLOCKED`; new
-   capture packets are written to `outputs/block_log.jsonl`.
+   capture packets are written to `outputs/block_log.jsonl`. Adding or removing
+   a rule invalidates the cached Sample/Real payloads, so the dashboard refreshes
+   without a server restart.
 5. Choose Windows or Linux in **Generate firewall commands**, click
    **Generate firewall commands**, review the output, then copy it if desired.
 

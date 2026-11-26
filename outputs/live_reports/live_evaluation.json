@@ -1,0 +1,26 @@
+{
+  "train_rows": 2030,
+  "test_rows": 870,
+  "precision": 0.9675,
+  "recall": 0.9926,
+  "f1": 0.9799,
+  "accuracy": 0.9874,
+  "confusion_matrix": [
+    [
+      591,
+      9
+    ],
+    [
+      2,
+      268
+    ]
+  ],
+  "confusion_matrix_labels": [
+    "normal",
+    "anomaly"
+  ],
+  "flagged_with_category": 268,
+  "category_accuracy_on_flagged": 1.0,
+  "source": "live",
+  "note": "Live traffic has no ground truth; alerts use bounded relative triage and performance figures are reference-model metrics."
+}

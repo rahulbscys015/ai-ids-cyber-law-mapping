@@ -31,6 +31,10 @@ See [docs/DATASET_REAL.md](../docs/DATASET_REAL.md) for attribution and limitati
 | `reports/` | One-click bundles: `alerts.json`, `alerts.md`, `ids_report.html`, scored flows, evaluation, block log, firewall commands, summary and ZIP |
 | `latest_report.json` | Pointer to the most recent generated bundle |
 
+`live_reports/` is intentionally absent from a clean checkout because it would
+otherwise contain traffic captured on a contributor's machine. It is created by
+the dashboard or `python -m ai_ids report --source live`.
+
 Regenerate the sample run with:
 
 ```powershell

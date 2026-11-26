@@ -3,7 +3,7 @@
 Machine-learning intrusion detection with explainable alerts, real public-data
 evaluation, local live-traffic capture and a Wireshark-style SOC dashboard.
 
-**Live static dashboard:** [https://rahulbscys015.github.io/ai-ids-dashboard/](https://rahulbscys015.github.io/ai-ids-dashboard/)
+**Intended static dashboard (currently unavailable while the source repo is private):** [https://rahulbscys015.github.io/ai-ids-dashboard/](https://rahulbscys015.github.io/ai-ids-dashboard/). Use the local backend or the static preview instructions below.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange.svg)](https://scikit-learn.org/)
@@ -24,8 +24,8 @@ python scripts/one_click_local.py --port 8765
 python -m ai_ids local --port 8765 --open
 ```
 
-Open `http://127.0.0.1:8765/`. If you choose a different port, append
-`?backend=1` to the URL so the static-facing UI enables local APIs. The local
+Open `http://127.0.0.1:8765/`. Local APIs are detected automatically on port
+`8765`; if you choose a different port, append `?backend=1` to the URL. The local
 server uses only the Python standard library for HTTP, so FastAPI, uvicorn and
 Node are not required. Live capture uses Scapy; on Windows it needs Npcap and
 usually administrator rights.
@@ -59,7 +59,9 @@ See [docs/LOCAL_DASHBOARD.md](docs/LOCAL_DASHBOARD.md) for the full workflow.
   while capture is running, and writes `data/live_traffic.csv` with endpoints,
   ports, protocol, service, flags, entropy and block-rule matches. Windows
   friendly interface names such as `Wi-Fi` are resolved automatically.
-- Dashboard source switch: Sample / Real / Live local.
+- Dashboard source switch: Sample / Real / Live local. **Start sniffing works
+  from any source** and switches the UI to Live local automatically; Sample and
+  Real payloads are cached so switching back is fast.
 - Traffic analysis table with search, protocol, label, severity and blocked
   filters, plus click-through feature and alert detail.
 - Block rules by IP, port, protocol, service, flag or any key; capture-level
@@ -180,6 +182,7 @@ Use `python -m ai_ids --help` for full help.
 | Stop | End capture, write CSV, analyse live traffic |
 | Analyse | Rescore the selected source |
 | Generate report / Download | Create and retrieve a timestamped ZIP bundle |
+| Static view local controls | Clickable with an actionable setup message; a browser alone cannot capture packets or write files |
 | Traffic filters | Search or filter by protocol, label, severity, blocked state |
 | Block rules | Add/remove rules and generate OS firewall commands |
 
@@ -350,6 +353,8 @@ local HTTP APIs.
 
 - Live capture on Windows requires Npcap and usually elevation; failures are
   reported in the dashboard instead of crashing the application.
+- Static hosting cannot capture packets or write reports. Its local controls
+  stay clickable and explain how to start the Python backend.
 - Local capture-level blocking does not change OS firewall state. Generated
   commands must be reviewed and applied by an administrator/root user.
 - NSL-KDD is a legacy dataset; `unique_dst_ports` and `payload_entropy` are

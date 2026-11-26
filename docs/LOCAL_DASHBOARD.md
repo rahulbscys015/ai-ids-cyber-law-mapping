@@ -42,7 +42,9 @@ because a browser cannot capture packets or write files.
 | Live local | Live local | `data/live_traffic.csv` | Packets captured from the current machine |
 
 The source selector updates KPIs, charts, alert feed and the Wireshark-style
-traffic table together.
+traffic table together. Sample and Real payloads are cached by the local server
+and rebuilt only when their CSV, saved reports or block rules change, so
+switching sources after the first load is fast.
 
 ## Traffic analysis view
 
@@ -66,11 +68,15 @@ matrix views.
 
 ## Start and stop local sniffing
 
-1. Select **Live local**. Starting a capture clears previous live rows and
-   stale live reports so you only see the current run.
+1. You can stay on **Sample** or **Real**; starting a capture automatically
+   switches the dashboard to **Live local**. Starting a capture clears previous
+   live rows and stale live reports so you only see the current run.
 2. Choose a capture interface from the suggestions or leave it blank for
    Scapy's default. Windows friendly names such as `Wi-Fi` and `Ethernet` are
-   accepted and resolved to the correct Npcap interface automatically.
+   accepted and resolved to the correct Npcap interface automatically. The
+   interface list is loaded in the background; **Start sniffing** becomes
+   available as soon as the backend status is confirmed, without waiting for
+   that scan to finish.
 3. Optionally enter a BPF filter, for example `tcp port 443` or `udp port 53`.
 4. Set **Seconds** to the capture window (default `15`) and **Max packets** to
    `0` for no packet limit or a positive limit to stop earlier.

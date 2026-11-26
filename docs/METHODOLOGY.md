@@ -157,7 +157,10 @@ traffic usually falls below the calibrated threshold, so live analysis also
 flags a small bounded relative queue (2% of flows, capped at 10 by default) and
 labels it `relative_live`. This is an analyst review queue, not a calibrated
 detection claim. Stopping a capture automatically rescores the live CSV and
-refresh alerts.
+refreshes alerts. **Start sniffing** may be clicked from Sample, Real or Live
+local; the dashboard switches to Live local before showing capture results.
+Bounded runs use the configured Seconds or Max packets value so the final
+analysis always happens without waiting for manual Stop.
 
 Live-mode limitations:
 
