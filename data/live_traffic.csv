@@ -1,0 +1,1 @@
+duration,src_bytes,dst_bytes,count,srv_count,serror_rate,srv_serror_rate,rerror_rate,same_srv_rate,diff_srv_rate,dst_host_count,dst_host_srv_count,dst_host_same_srv_rate,dst_host_diff_srv_rate,dst_host_serror_rate,failed_logins,unique_dst_ports,payload_entropy,protocol_type,service,flag,timestamp,src_ip,dst_ip,src_port,dst_port,protocol,packet_count,blocked,matched_rules,info

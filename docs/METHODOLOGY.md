@@ -94,3 +94,74 @@ Positive contributions push toward the alert. Values are converted to analyst-re
 3. Add temporal features (rolling counts, inter-arrival variance, destination ASN reputation).
 4. Route JSON alerts to Wazuh, Splunk or ELK and track analyst dispositions.
 5. Review `config/law_rules.json` with legal and compliance stakeholders before operational use.
+
+## Real public dataset evaluation (v1.1)
+
+The project now also trains and evaluates on NSL-KDD. Provenance, feature
+mapping and sampling are documented in [DATASET_REAL.md](DATASET_REAL.md).
+
+| Item | Value |
+| --- | --- |
+| Raw sources | NSL-KDD `KDDTrain+.csv` and `KDDTest+.csv` |
+| Prepared train rows | 20,000 |
+| Prepared test rows | 8,000 |
+| Model bundle | `models/real/ids_model.joblib` |
+| Reports | `outputs/real_alerts.json`, `.md`, `_ids_report.html` |
+| Metrics | `outputs/real_evaluation.json` |
+| Graphs | `docs/graphs/real_*.png` |
+
+Reproduce with:
+
+```powershell
+python scripts/prepare_real_dataset.py
+python scripts/train_real.py
+```
+
+Measured held-out metrics:
+
+| Metric | Value |
+| --- | ---: |
+| Precision | 0.9816 |
+| Recall | 0.4172 |
+| F1 | 0.5855 |
+| Accuracy | 0.5275 |
+| Category accuracy on flagged attacks | 0.8710 |
+| False positives | 50 / 1,600 normal flows |
+
+Per-family recall was `dos` 0.7300, `probe` 0.8669, `r2l` 0.0456 and `u2r`
+0.0262. These are honest results on a family-balanced sample of the legacy
+KDDTest+ capture. The low `r2l`/`u2r` recall is driven by rare families and by
+attack types present in the test capture but absent from the train capture. The
+balanced sample also over-represents rare families, so aggregate accuracy is
+not an operational prevalence estimate. No tuning was performed on the test
+set.
+
+## Live local traffic methodology
+
+The local sniffer parses each packet with Scapy and aggregates it into a
+bidirectional flow key of source IP, destination IP, source port, destination
+port and protocol. It records:
+
+- byte counts, packet count and duration;
+- TCP flags and a deterministic port-to-service mapping;
+- Shannon entropy of the first 512 payload bytes;
+- destination-port diversity observed within the flow;
+- block-rule matches and the action applied inside the capture.
+
+The resulting `data/live_traffic.csv` uses the same 21 model features plus
+Wireshark-style metadata (`timestamp`, endpoints, ports, protocol, service,
+flag, packet count, blocked state, matched rules and info). Live flows have no
+ground-truth labels, so detection is scored with the saved model and the
+dashboard displays reference-model metrics with an explicit note. Stopping a
+capture automatically rescore the live CSV and refresh alerts.
+
+Live-mode limitations:
+
+- Windows raw capture requires Npcap and usually administrator rights; the UI
+  reports a clear error instead of crashing if the driver is unavailable.
+- BPF filters can restrict what is captured (for example `tcp port 443`).
+- Encrypted payload entropy describes byte distribution only; it does not
+  decrypt or inspect application content.
+- Rule matching blocks matched packets from the live analysis view. It does not
+  change OS firewall state; generated commands must be reviewed and applied by
+  an administrator/root user.

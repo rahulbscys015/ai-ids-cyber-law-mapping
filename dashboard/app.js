@@ -1,67 +1,119 @@
 (function () {
   "use strict";
 
-  const data = window.IDS_DASHBOARD_DATA;
+  const root = window.IDS_DASHBOARD_DATA || {};
   const $ = (selector) => document.querySelector(selector);
   const esc = (value) => String(value == null ? "" : value)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const num = (value) => Number(value || 0).toLocaleString("en-US");
-  const pct = (value) => (Number(value) * 100).toFixed(1) + "%";
+  const pct = (value, total) => total ? (Number(value) / Number(total) * 100).toFixed(1) + "%" : "0.0%";
+  const typeLabel = (value) => String(value || "unknown")
+    .replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace("R2l", "R2L").replace("U2r", "U2R").replace("C2", "C2");
 
-  if (!data) {
+  if (!root.sources && !root.meta) {
     document.body.innerHTML = '<div style="padding:40px;color:#fff;font-family:sans-serif">' +
       '<h1>Dashboard data missing</h1><p>Run <code>python scripts/build_dashboard_data.py</code> first.</p></div>';
     return;
   }
-
-  const meta = data.meta;
-  const metrics = data.metrics;
-  const charts = data.charts;
-  const alerts = data.alerts || [];
 
   const COLORS = {
     cyan: "#35d6f5", blue: "#5b8cff", violet: "#9b7bff",
     red: "#ff5d73", amber: "#ffb547", green: "#43e0a1",
     muted: "#93a5c0", grid: "rgba(148,174,214,.12)"
   };
-  const categoryColors = [COLORS.cyan, COLORS.blue, COLORS.violet, COLORS.red, COLORS.amber, COLORS.green, "#7791b8"];
+  const COLORS_CYCLE = [COLORS.cyan, COLORS.blue, COLORS.violet, COLORS.red, COLORS.amber, COLORS.green, "#7791b8"];
 
-  Chart.defaults.color = COLORS.muted;
-  Chart.defaults.font.family = "Inter, system-ui, sans-serif";
-  Chart.defaults.font.size = 11;
-  Chart.defaults.plugins.legend.labels.usePointStyle = true;
-  Chart.defaults.plugins.legend.labels.boxWidth = 8;
-  Chart.defaults.plugins.tooltip.backgroundColor = "rgba(9,17,30,.95)";
-  Chart.defaults.plugins.tooltip.borderColor = "rgba(148,174,214,.25)";
-  Chart.defaults.plugins.tooltip.borderWidth = 1;
-  Chart.defaults.plugins.tooltip.padding = 10;
+  let activeSource = root.activeSource || "sample";
+  let payload = root.sources ? (root.sources[activeSource] || root.sources.sample) : root;
+  let backend = false;
+  let status = { sniffing: { running: false }, blockRules: [], sources: {} };
+  let charts = [];
+  let toastTimer = null;
+
+  if (typeof Chart !== "undefined") {
+    Chart.defaults.color = COLORS.muted;
+    Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.tooltip.backgroundColor = "rgba(9,17,30,.95)";
+    Chart.defaults.plugins.tooltip.borderColor = "rgba(148,174,214,.25)";
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 10;
+  }
+
+  function toast(message, error) {
+    const box = $("#toast");
+    box.textContent = message;
+    box.className = "toast show" + (error ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.className = "toast"; }, 4200);
+  }
+
+  async function api(path, options) {
+    const response = await fetch(path, Object.assign({ cache: "no-store" }, options || {}));
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+    return body;
+  }
+
+  function post(path, body) {
+    return api(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
+    });
+  }
 
   function formatDate(raw) {
+    if (!raw || raw === "—") return "—";
     const d = new Date(raw);
-    if (isNaN(d)) return raw;
+    if (isNaN(d)) return String(raw);
     return d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) + " UTC";
   }
 
+  function meta() { return payload.meta || {}; }
+  function chartsData() { return payload.charts || {}; }
+  function metrics() { return payload.metrics || {}; }
+  function alerts() { return payload.alerts || []; }
+  function flows() { return payload.flows || []; }
+
   function renderMeta() {
-    $("#meta-generated").textContent = formatDate(meta.generatedAt);
-    $("#repo-link").href = meta.repoUrl;
-    $("#profile-link").href = meta.profileUrl;
-    $("#disclaimer").textContent = meta.disclaimer;
-    $("#alerts-caption").textContent =
-      `Showing ${alerts.length} reported alerts from ${num(meta.flaggedFlows)} flagged flows`;
+    const m = meta();
+    $("#meta-generated").textContent = formatDate(m.generatedAt);
+    $("#meta-dataset").textContent = m.sourceDescription || "Network traffic dataset";
+    $("#meta-threshold").textContent = String(m.threshold ? Number(m.threshold).toFixed(4) : "0.75");
+    $("#meta-source").textContent = `${m.sourceLabel || activeSource} · ${num(m.flowsAvailable || m.totalFlows)} flows`;
+    const sniff = status.sniffing || {};
+    $("#meta-sniffer").textContent = sniff.running
+      ? `Capturing · ${num(sniff.packets_seen)} packets · ${num(sniff.flows)} flows`
+      : (sniff.error ? "Error: " + sniff.error.slice(0, 60) : "Idle");
+    $("#repo-link").href = m.repoUrl || "https://github.com/rahulbscys015/ai-ids-cyber-law-mapping";
+    $("#profile-link").href = m.profileUrl || "https://github.com/rahulbscys015";
+    $("#disclaimer").textContent = m.disclaimer || "Indicative technical triage only. Not legal advice.";
+    $("#alerts-caption").textContent = `Showing ${alerts().length} reported alerts from ${num(m.flaggedFlows)} flagged flows`;
+    $("#traffic-caption").textContent =
+      `${num(m.flowsInTable || flows().length)} flows in view · ${num(m.blockedFlows)} matched by block rules · protocol, endpoint and length shown`;
+    $("#performance-caption").textContent = m.groundTruth === false
+      ? "Reference-model metrics · live traffic has no ground truth"
+      : "Held-out stratified evaluation";
+    $("#confusion-caption").textContent = `${num(metrics().test_rows || m.totalFlows)} held-out flows`;
   }
 
   function renderKpis() {
-    const high = charts.severity.values[0] + charts.severity.values[1];
-    const items = [
-      { label: "Total flows analysed", value: num(meta.totalFlows), note: `${num(meta.model.normal_rows)} benign · ${num(meta.model.attack_rows)} attack`, color: COLORS.blue, icon: "≋" },
-      { label: "Flagged anomalies", value: num(meta.flaggedFlows), note: `${pct(meta.anomalyRate)} of all traffic`, color: COLORS.red, icon: "!" },
-      { label: "High + critical", value: num(high), note: `${pct(high / meta.flaggedFlows)} of flagged flows`, color: COLORS.amber, icon: "▲" },
-      { label: "Model F1 score", value: metrics.f1.toFixed(4), note: `precision ${metrics.precision.toFixed(4)} · recall ${metrics.recall.toFixed(4)}`, color: COLORS.green, icon: "◎" },
-      { label: "Framework coverage", value: String(charts.frameworks.labels.length), note: "MITRE · NIST · ISO · PCI · GDPR · HIPAA · PECA", color: COLORS.violet, icon: "§" }
+    const severity = chartsData().severity || { values: [0, 0, 0] };
+    const high = Number(severity.values[0] || 0) + Number(severity.values[1] || 0);
+    const m = meta();
+    const values = [
+      { label: "Total flows analysed", value: num(m.totalFlows), note: `${num(m.flowsAvailable || m.totalFlows)} rows in source · ${m.sourceLabel || activeSource}`, color: COLORS.blue, icon: "≋" },
+      { label: "Flagged anomalies", value: num(m.flaggedFlows), note: `${pct(m.flaggedFlows, m.totalFlows)} of all traffic`, color: COLORS.red, icon: "!" },
+      { label: "High + critical", value: num(high), note: `${pct(high, m.flaggedFlows)} of flagged flows`, color: COLORS.amber, icon: "▲" },
+      { label: "Model F1 score", value: Number(metrics().f1 || 0).toFixed(4), note: `precision ${Number(metrics().precision || 0).toFixed(4)} · recall ${Number(metrics().recall || 0).toFixed(4)}`, color: COLORS.green, icon: "◎" },
+      { label: "Blocked / rules", value: `${num(m.blockedFlows)} / ${(status.blockRules || []).length}`, note: "Local capture matches + configured rules", color: COLORS.violet, icon: "⛔" }
     ];
-    $("#kpis").innerHTML = items.map((item) => `
+    $("#kpis").innerHTML = values.map((item) => `
       <div class="kpi" style="--accent:${item.color}">
         <span class="kpi-icon" style="color:${item.color}">${item.icon}</span>
         <div class="kpi-label">${esc(item.label)}</div>
@@ -70,78 +122,83 @@
       </div>`).join("");
   }
 
-  function renderCharts() {
-    const gridX = { grid: { color: COLORS.grid, drawBorder: false } };
+  function makeChart(id, config) {
+    const canvas = document.getElementById(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    charts.push(new Chart(canvas, config));
+  }
 
-    new Chart($("#trafficChart"), {
+  function renderCharts() {
+    charts.forEach((chart) => chart.destroy());
+    charts = [];
+    const c = chartsData();
+    const gridX = { grid: { color: COLORS.grid, drawBorder: false } };
+    const traffic = c.traffic || { labels: [], attacks: [], normal: [] };
+
+    makeChart("trafficChart", {
       type: "bar",
       data: {
-        labels: charts.traffic.labels,
+        labels: traffic.labels,
         datasets: [
-          { label: "Normal flows", data: charts.traffic.normal, backgroundColor: "rgba(91,140,255,.65)", borderColor: COLORS.blue, borderWidth: 1, stack: "flows" },
-          { label: "Attack flows", data: charts.traffic.attacks, backgroundColor: "rgba(255,93,115,.85)", borderColor: COLORS.red, borderWidth: 1, stack: "flows" }
+          { label: "Normal flows", data: traffic.normal, backgroundColor: "rgba(91,140,255,.65)", borderColor: COLORS.blue, borderWidth: 1, stack: "flows" },
+          { label: "Attack flows", data: traffic.attacks, backgroundColor: "rgba(255,93,115,.85)", borderColor: COLORS.red, borderWidth: 1, stack: "flows" }
         ]
       },
       options: {
         responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: (items) => `Window: ${items[0].label}` } } },
+        plugins: { legend: { display: false } },
         scales: {
-          x: { ...gridX, stacked: true, ticks: { maxTicksLimit: 12, color: COLORS.muted }, title: { display: true, text: "Observation windows (100 flows each)" } },
+          x: { ...gridX, stacked: true, ticks: { maxTicksLimit: 12, color: COLORS.muted } },
           y: { ...gridX, stacked: true, beginAtZero: true, ticks: { precision: 0 } }
         }
       }
     });
 
-    new Chart($("#categoryChart"), {
+    const categories = c.categories || { labels: [], values: [] };
+    makeChart("categoryChart", {
       type: "doughnut",
-      data: {
-        labels: charts.categories.labels,
-        datasets: [{ data: charts.categories.values, backgroundColor: categoryColors, borderColor: "#0c1627", borderWidth: 3, hoverOffset: 8 }]
-      },
+      data: { labels: categories.labels, datasets: [{ data: categories.values, backgroundColor: COLORS_CYCLE, borderColor: "#0c1627", borderWidth: 3, hoverOffset: 8 }] },
       options: {
         responsive: true, maintainAspectRatio: false, cutout: "62%",
         plugins: {
           legend: { position: "right", labels: { boxWidth: 9, padding: 10, generateLabels: (chart) => chart.data.labels.map((label, i) => ({
-            text: `${label}  ${chart.data.datasets[0].data[i]}`, fillStyle: categoryColors[i], strokeStyle: categoryColors[i], index: i
+            text: `${label}  ${chart.data.datasets[0].data[i]}`, fillStyle: COLORS_CYCLE[i], strokeStyle: COLORS_CYCLE[i], index: i
           })) } },
-          tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${num(ctx.parsed)} flows (${pct(ctx.parsed / meta.flaggedFlows)})` } }
+          tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${num(ctx.parsed)} flows` } }
         }
       }
     });
 
-    new Chart($("#severityChart"), {
+    const severity = c.severity || { labels: [], values: [] };
+    makeChart("severityChart", {
       type: "bar",
-      data: {
-        labels: charts.severity.labels,
-        datasets: [{ label: "Alerts", data: charts.severity.values, backgroundColor: [COLORS.red, COLORS.amber, COLORS.cyan], borderRadius: 8, barPercentage: .7 }]
-      },
+      data: { labels: severity.labels, datasets: [{ label: "Alerts", data: severity.values, backgroundColor: [COLORS.red, COLORS.amber, COLORS.cyan], borderRadius: 8, barPercentage: .7 }] },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${num(ctx.parsed.y)} alerts (${pct(ctx.parsed.y / meta.flaggedFlows)})` } } },
+        plugins: { legend: { display: false } },
         scales: { x: gridX, y: { ...gridX, beginAtZero: true, ticks: { precision: 0 } } }
       }
     });
 
-    new Chart($("#frameworkChart"), {
+    const frameworks = c.frameworks || { labels: [], values: [] };
+    makeChart("frameworkChart", {
       type: "bar",
-      data: {
-        labels: charts.frameworks.labels,
-        datasets: [{ label: "Mapped alerts", data: charts.frameworks.values, backgroundColor: "rgba(155,123,255,.72)", borderColor: COLORS.violet, borderWidth: 1, borderRadius: 6 }]
-      },
+      data: { labels: frameworks.labels, datasets: [{ label: "Mapped alerts", data: frameworks.values, backgroundColor: "rgba(155,123,255,.72)", borderColor: COLORS.violet, borderWidth: 1, borderRadius: 6 }] },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${num(ctx.parsed.x)} mapped alerts` } } },
+        plugins: { legend: { display: false } },
         scales: { x: { ...gridX, beginAtZero: true, ticks: { precision: 0 } }, y: { ...gridX, ticks: { font: { size: 10 } } } }
       }
     });
 
-    new Chart($("#performanceChart"), {
+    const m = metrics();
+    makeChart("performanceChart", {
       type: "radar",
       data: {
-        labels: ["Precision", "Recall", "F1 score", "Accuracy", "Attack-type accuracy"],
+        labels: ["Precision", "Recall", "F1 score", "Accuracy", "Type accuracy"],
         datasets: [{
           label: "Held-out score",
-          data: [metrics.precision, metrics.recall, metrics.f1, metrics.accuracy, metrics.category_accuracy_on_flagged],
+          data: [m.precision, m.recall, m.f1, m.accuracy, m.category_accuracy_on_flagged].map((v) => Number(v || 0)),
           borderColor: COLORS.cyan, backgroundColor: "rgba(53,214,245,.16)", pointBackgroundColor: COLORS.cyan, borderWidth: 2
         }]
       },
@@ -153,14 +210,38 @@
     });
 
     $("#metrics-row").innerHTML = [
-      ["Precision", metrics.precision], ["Recall", metrics.recall], ["F1", metrics.f1],
-      ["Accuracy", metrics.accuracy], ["Type accuracy", metrics.category_accuracy_on_flagged]
-    ].map(([label, value]) => `<span class="metric-chip">${label}<b>${Number(value).toFixed(4)}</b></span>`).join("");
+      ["Precision", m.precision], ["Recall", m.recall], ["F1", m.f1],
+      ["Accuracy", m.accuracy], ["Type accuracy", m.category_accuracy_on_flagged]
+    ].map(([label, value]) => `<span class="metric-chip">${label}<b>${Number(value || 0).toFixed(4)}</b></span>`).join("");
+
+    const protocols = c.protocols || { labels: [], values: [] };
+    makeChart("protocolChart", {
+      type: "bar",
+      data: { labels: protocols.labels, datasets: [{ label: "Flows", data: protocols.values, backgroundColor: "rgba(53,214,245,.7)", borderColor: COLORS.cyan, borderWidth: 1, borderRadius: 6 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: gridX, y: { ...gridX, beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+
+    const talkers = c.talkers || { labels: [], values: [] };
+    makeChart("talkerChart", {
+      type: "bar",
+      data: { labels: talkers.labels, datasets: [{ label: "Flows", data: talkers.values, backgroundColor: "rgba(91,140,255,.72)", borderColor: COLORS.blue, borderWidth: 1, borderRadius: 6 }] },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { ...gridX, beginAtZero: true, ticks: { precision: 0 } }, y: { ...gridX, ticks: { font: { size: 9 } } } }
+      }
+    });
   }
 
   function renderConfusion() {
-    const [[tn, fp], [fn, tp]] = charts.confusion.matrix;
-    const labels = charts.confusion.labels;
+    const confusion = chartsData().confusion || { matrix: [[0, 0], [0, 0]], labels: ["normal", "anomaly"] };
+    const matrix = confusion.matrix || [[0, 0], [0, 0]];
+    const [[tn, fp], [fn, tp]] = matrix.length === 2 ? matrix : [[0, 0], [0, 0]];
+    const labels = confusion.labels || ["normal", "anomaly"];
     $("#confusion").innerHTML = `
       <div class="corner"></div>
       <div class="axis">Predicted ${esc(labels[0])}</div>
@@ -173,18 +254,25 @@
       <div class="cell hit">${num(tp)}</div>`;
   }
 
-  const typeLabel = (value) => String(value || "unknown").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).replace("C2", "C2").replace("R2l", "R2L").replace("U2r", "U2R");
-
   function populateFilters() {
-    const unique = (key) => [...new Set(alerts.map((a) => a[key]).filter(Boolean))].sort();
-    [["#severity-filter", "severity"], ["#type-filter", "attack_type"], ["#source-filter", "detection_source"]].forEach(([sel, key]) => {
-      unique(key).forEach((value) => {
+    const fill = (selector, values, labeler) => {
+      const select = $(selector);
+      const current = select.value;
+      select.innerHTML = '<option value="">All</option>';
+      [...new Set(values.filter(Boolean))].sort().forEach((value) => {
         const option = document.createElement("option");
         option.value = value;
-        option.textContent = key === "attack_type" ? typeLabel(value) : value;
-        $(sel).appendChild(option);
+        option.textContent = labeler ? labeler(value) : value;
+        select.appendChild(option);
       });
-    });
+      select.value = current;
+    };
+    fill("#severity-filter", alerts().map((a) => a.severity));
+    fill("#type-filter", alerts().map((a) => a.attack_type), typeLabel);
+    fill("#source-filter", alerts().map((a) => a.detection_source));
+    fill("#protocol-filter", flows().map((f) => f.protocol));
+    fill("#label-filter", flows().map((f) => f.label));
+    fill("#traffic-severity-filter", alerts().map((a) => a.severity));
   }
 
   function filteredAlerts() {
@@ -192,7 +280,7 @@
     const severity = $("#severity-filter").value;
     const type = $("#type-filter").value;
     const source = $("#source-filter").value;
-    return alerts.filter((a) => {
+    return alerts().filter((a) => {
       if (severity && a.severity !== severity) return false;
       if (type && a.attack_type !== type) return false;
       if (source && a.detection_source !== source) return false;
@@ -201,15 +289,15 @@
     });
   }
 
-  function renderTable() {
+  function renderAlertTable() {
     const rows = filteredAlerts();
-    $("#visible-count").textContent = `${rows.length} of ${alerts.length} alerts shown`;
+    $("#visible-count").textContent = `${rows.length} of ${alerts().length} alerts shown`;
     $("#alerts-body").innerHTML = rows.map((a) => {
       const driver = (a.explanations && a.explanations[0] && a.explanations[0].reason) || a.explanation_text || "—";
       return `<tr data-id="${esc(a.alert_id)}">
         <td class="mono">${esc(a.alert_id)}</td>
         <td><span class="badge ${esc(a.severity)}">${esc(a.severity)}</span></td>
-        <td>${esc(typeLabel(a.attack_type))}<div style="color:var(--muted);font-size:10px">${esc(a.attack_description || "")}</div></td>
+        <td>${esc(typeLabel(a.attack_type))}<div class="subcell">${esc(a.attack_description || "")}</div></td>
         <td><span class="badge source">${esc(a.detection_source)}</span></td>
         <td class="mono">${Number(a.anomaly_score).toFixed(4)}</td>
         <td class="mono">${Number(a.classifier_confidence).toFixed(2)}</td>
@@ -219,16 +307,96 @@
       </tr>`;
     }).join("");
     $("#alerts-body").querySelectorAll("tr").forEach((tr) => {
-      tr.addEventListener("click", () => openDrawer(tr.dataset.id));
+      tr.addEventListener("click", () => openAlertDrawer(tr.dataset.id));
     });
   }
 
-  function openDrawer(id) {
-    const a = alerts.find((item) => item.alert_id === id);
+  function filteredFlows() {
+    const q = $("#traffic-search").value.trim().toLowerCase();
+    const protocol = $("#protocol-filter").value;
+    const label = $("#label-filter").value;
+    const severity = $("#traffic-severity-filter").value;
+    const blocked = $("#blocked-filter").checked;
+    const alertByRow = new Map(alerts().map((a) => [Number(a.row_index), a]));
+    return flows().filter((f) => {
+      if (protocol && f.protocol !== protocol) return false;
+      if (label && f.label !== label) return false;
+      if (blocked && !f.blocked) return false;
+      const alert = alertByRow.get(Number(f.rowIndex));
+      if (severity && (!alert || alert.severity !== severity)) return false;
+      if (q && !JSON.stringify(f).toLowerCase().includes(q)) return false;
+      return true;
+    }).map((f) => ({ ...f, alert: alertByRow.get(Number(f.rowIndex)) || null }));
+  }
+
+  function renderTrafficTable() {
+    const all = filteredFlows();
+    const size = Math.max(parseInt($("#page-size").value || "50", 10), 10);
+    const rows = all.slice(0, size);
+    $("#traffic-visible-count").textContent = `${rows.length} of ${all.length} matching flows shown`;
+    $("#traffic-body").innerHTML = rows.map((f) => `
+      <tr data-row="${esc(f.rowIndex)}">
+        <td class="mono">${esc(f.no)}</td>
+        <td class="mono">${esc(f.timestamp)}</td>
+        <td class="mono">${esc(f.src_ip)}:${esc(f.src_port)}</td>
+        <td class="mono">${esc(f.dst_ip)}:${esc(f.dst_port)}</td>
+        <td><span class="tag protocol">${esc(f.protocol)}</span></td>
+        <td class="mono">${num(f.length)}</td>
+        <td class="info" title="${esc(f.info)}">${esc(f.info)}</td>
+        <td>${esc(f.label)}</td>
+        <td>${f.alert ? `<span class="badge ${esc(f.alert.severity)}">${esc(f.alert.severity)}</span>` : '<span class="muted">—</span>'}</td>
+        <td>${f.blocked ? '<span class="badge blocked">BLOCKED</span>' : '<span class="muted">—</span>'}</td>
+        <td class="row-arrow">›</td>
+      </tr>`).join("");
+    $("#traffic-body").querySelectorAll("tr").forEach((tr) => {
+      tr.addEventListener("click", () => openFlowDrawer(Number(tr.dataset.row)));
+    });
+  }
+
+  function openDrawer(html) {
+    $("#drawer-content").innerHTML = html;
+    $("#drawer").classList.add("open");
+    $("#drawer").setAttribute("aria-hidden", "false");
+  }
+
+  function closeDrawer() {
+    $("#drawer").classList.remove("open");
+    $("#drawer").setAttribute("aria-hidden", "true");
+  }
+
+  function openFlowDrawer(index) {
+    const flow = flows().find((f) => Number(f.rowIndex) === Number(index));
+    if (!flow) return;
+    const features = flow.features || {};
+    const alert = alerts().find((a) => Number(a.row_index) === Number(index));
+    const featureRows = Object.keys(features).map((key) => `
+      <div class="feature-row"><span>${esc(key)}</span><span>${esc(features[key])}</span></div>`).join("");
+    openDrawer(`
+      <h3 id="drawer-title">Flow ${esc(flow.no)} · ${esc(flow.protocol)}</h3>
+      <div class="drawer-sub">${esc(flow.src_ip)}:${esc(flow.src_port)} → ${esc(flow.dst_ip)}:${esc(flow.dst_port)}</div>
+      <div class="drawer-grid">
+        <div class="drawer-stat"><span>Service</span><strong>${esc(flow.service)}</strong></div>
+        <div class="drawer-stat"><span>Length</span><strong>${num(flow.length)} bytes</strong></div>
+        <div class="drawer-stat"><span>Label</span><strong>${esc(flow.label)}</strong></div>
+        <div class="drawer-stat"><span>Block state</span><strong>${flow.blocked ? 'Blocked' : 'Allowed'}</strong></div>
+      </div>
+      <h4>Packet / flow info</h4>
+      <div class="explain-box">${esc(flow.info || "No packet summary recorded")}</div>
+      ${flow.matched_rules ? `<h4>Matched block rules</h4><div class="tag">${esc(flow.matched_rules)}</div>` : ""}
+      ${alert ? `<h4>Detection</h4><div class="law-box"><b>${esc(alert.alert_id)} · ${esc(alert.severity)} · ${esc(typeLabel(alert.attack_type))}</b><div style="margin-top:6px">${esc(alert.explanation_text || "")}</div></div><p><button type="button" class="btn-secondary" id="flow-open-alert">Open full alert</button></p>` : ""}
+      <h4>Model features</h4>
+      <div class="feature-list">${featureRows}</div>
+      <p class="fine-print">Feature values are the exact model inputs. Analysis is indicative technical triage, not proof of an attack.</p>`);
+    const button = $("#flow-open-alert");
+    if (button && alert) button.addEventListener("click", () => openAlertDrawer(alert.alert_id));
+  }
+
+  function openAlertDrawer(id) {
+    const a = alerts().find((item) => item.alert_id === id);
     if (!a) return;
     const mappings = a.compliance_mappings || [];
     const features = a.explanations || [];
-    $("#drawer-content").innerHTML = `
+    openDrawer(`
       <h3 id="drawer-title">${esc(a.alert_id)}</h3>
       <div class="drawer-sub">${esc(typeLabel(a.attack_type))} · ${esc(a.attack_description || "No description")}</div>
       <div class="drawer-grid">
@@ -249,27 +417,228 @@
         <div class="law-item"><b>${esc(m.framework)} · ${esc(m.reference)}</b> — ${esc(m.title)}<div style="color:var(--muted);margin-top:2px">${esc(m.rationale || "")}</div></div>`).join("") || "No mapping recorded."}</div>
       <h4>Recommended response</h4>
       <ul class="action-list">${(a.response_actions || []).map((action) => `<li>${esc(action)}</li>`).join("")}</ul>
-      <p style="color:var(--muted);font-size:10px;margin-top:22px">Indicative technical triage only. Not legal advice.</p>`;
-    $("#drawer").classList.add("open");
-    $("#drawer").setAttribute("aria-hidden", "false");
+      <p class="fine-print">Indicative technical triage only. Not legal advice.</p>`);
   }
 
-  function closeDrawer() {
-    $("#drawer").classList.remove("open");
-    $("#drawer").setAttribute("aria-hidden", "true");
+  function renderRules() {
+    const rules = status.blockRules || [];
+    $("#block-rules").innerHTML = rules.length ? rules.map((rule) => `
+      <div class="rule-item">
+        <span class="tag">${esc(rule.id)}</span>
+        <b>${esc(rule.field)}</b> ${esc(rule.operator)} <span class="mono">${esc(rule.value)}</span>
+        <span class="badge ${rule.action === 'block' ? 'blocked' : ''}">${esc(rule.action)}</span>
+        <button type="button" class="rule-remove" data-id="${esc(rule.id)}" aria-label="Remove ${esc(rule.id)}">×</button>
+      </div>`).join("") : '<p class="muted">No block rules configured.</p>';
+    $("#block-rules").querySelectorAll(".rule-remove").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!backend) return toast("Start the local server to manage rules", true);
+        try {
+          await post("/api/block/remove", { id: button.dataset.id });
+          await refreshStatus();
+          await reloadPayload();
+          toast("Block rule removed");
+        } catch (error) { toast(error.message, true); }
+      });
+    });
+
+    const sniff = status.sniffing || {};
+    $("#sniff-start").disabled = !backend || !!sniff.running;
+    $("#sniff-stop").disabled = !backend || !sniff.running;
+    $("#analyze").disabled = !backend;
+    $("#report").disabled = !backend;
+    document.querySelectorAll("#source-switch button").forEach((button) => {
+      const available = status.sources && status.sources[button.dataset.source];
+      button.disabled = !backend && !root.sources?.[button.dataset.source];
+      button.title = available && !available.csv ? "CSV not generated yet" : "";
+    });
   }
 
-  renderMeta();
-  renderKpis();
-  renderCharts();
-  renderConfusion();
-  populateFilters();
-  renderTable();
+  async function refreshStatus() {
+    try {
+      status = await api("/api/status");
+      backend = true;
+      $("#app-status").innerHTML = '<span class="pulse"></span> Local backend connected';
+      $("#control-hint").textContent = "Local mode active. Sniffing, filtering, analysis, blocking and one-click reports are available.";
+      const report = status.latestReport;
+      if (report && report.zip) {
+        $("#download-report").href = `/api/download?name=${encodeURIComponent(report.zip.split(/[\\/]/).pop())}`;
+        $("#download-report").setAttribute("aria-disabled", "false");
+      }
+    } catch (error) {
+      backend = false;
+      $("#app-status").innerHTML = '<span class="pulse pulse-static"></span> Static view';
+      $("#control-hint").textContent = "Static view. Run: python -m ai_ids local --open  for sniffing, blocking and one-click reports.";
+    }
+    renderMeta();
+    renderRules();
+  }
 
-  ["#search", "#severity-filter", "#type-filter", "#source-filter"].forEach((selector) => {
-    $(selector).addEventListener("input", renderTable);
-    $(selector).addEventListener("change", renderTable);
-  });
-  document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeDrawer));
-  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeDrawer(); });
+  async function selectSource(source) {
+    if (!root.sources?.[source] && !backend) {
+      toast("Data for this source is not built yet", true);
+      return;
+    }
+    activeSource = source;
+    document.querySelectorAll("#source-switch button").forEach((button) => {
+      button.classList.toggle("active", button.dataset.source === source);
+    });
+    try {
+      if (backend) {
+        await post("/api/source", { source });
+        payload = await api(`/api/dashboard?source=${encodeURIComponent(source)}`);
+      } else {
+        payload = root.sources[source];
+      }
+      renderAll();
+      toast(`Switched to ${meta().sourceLabel || source}`);
+    } catch (error) { toast(error.message, true); }
+  }
+
+  async function reloadPayload() {
+    if (!backend) return;
+    payload = await api(`/api/dashboard?source=${encodeURIComponent(activeSource)}`);
+    renderAll();
+  }
+
+  function renderAll() {
+    renderMeta();
+    renderKpis();
+    renderCharts();
+    renderConfusion();
+    populateFilters();
+    renderAlertTable();
+    renderTrafficTable();
+    renderRules();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll("#source-switch button").forEach((button) => {
+      button.addEventListener("click", () => selectSource(button.dataset.source));
+    });
+    ["#search", "#severity-filter", "#type-filter", "#source-filter"].forEach((selector) => {
+      $(selector).addEventListener("input", renderAlertTable);
+      $(selector).addEventListener("change", renderAlertTable);
+    });
+    ["#traffic-search", "#protocol-filter", "#label-filter", "#traffic-severity-filter", "#blocked-filter", "#page-size"].forEach((selector) => {
+      $(selector).addEventListener("input", renderTrafficTable);
+      $(selector).addEventListener("change", renderTrafficTable);
+    });
+    document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeDrawer));
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeDrawer(); });
+
+    $("#sniff-start").addEventListener("click", async () => {
+      if (!backend) return toast("Start the local server first", true);
+      try {
+        const result = await post("/api/sniff/start", {
+          interface: $("#interface").value.trim(),
+          filter: $("#capture-filter").value.trim(),
+          maxPackets: parseInt($("#max-packets").value || "0", 10)
+        });
+        toast(result.error || "Sniffing started");
+        await refreshStatus();
+        if (result.error) return;
+        await selectSource("live");
+        const poll = setInterval(async () => {
+          try {
+            const current = await api("/api/status");
+            status = current;
+            renderMeta();
+            renderRules();
+            if (!current.sniffing.running) {
+              clearInterval(poll);
+              await reloadPayload();
+              toast("Capture stopped and live traffic analysed");
+            }
+          } catch (error) { clearInterval(poll); }
+        }, 2000);
+      } catch (error) { toast(error.message, true); }
+    });
+
+    $("#sniff-stop").addEventListener("click", async () => {
+      if (!backend) return;
+      try {
+        const result = await post("/api/sniff/stop", {});
+        toast("Sniffing stopped; live traffic analysed");
+        await refreshStatus();
+        await reloadPayload();
+        if (result.status && result.status.error) toast(result.status.error, true);
+      } catch (error) { toast(error.message, true); }
+    });
+
+    $("#analyze").addEventListener("click", async () => {
+      if (!backend) return;
+      try {
+        const result = await post("/api/analyze", { source: activeSource });
+        toast(`Analysed ${num(result.summary.total_flows)} flows from ${activeSource}`);
+        await reloadPayload();
+        await refreshStatus();
+      } catch (error) { toast(error.message, true); }
+    });
+
+    $("#report").addEventListener("click", async () => {
+      if (!backend) return;
+      try {
+        const result = await post("/api/report", { source: activeSource });
+        $("#download-report").href = result.download;
+        $("#download-report").setAttribute("aria-disabled", "false");
+        await refreshStatus();
+        toast(`Report bundle created: ${result.zip.split(/[\\/]/).pop()}`);
+      } catch (error) { toast(error.message, true); }
+    });
+
+    $("#download-report").addEventListener("click", (event) => {
+      if ($(event.currentTarget).getAttribute("aria-disabled") === "true") {
+        event.preventDefault();
+        toast("Generate a report first", true);
+      }
+    });
+
+    $("#block-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!backend) return toast("Start the local server to manage rules", true);
+      try {
+        await post("/api/block/add", {
+          field: $("#block-field").value,
+          operator: $("#block-operator").value,
+          value: $("#block-value").value.trim(),
+          action: $("#block-action").value
+        });
+        $("#block-value").value = "";
+        await refreshStatus();
+        await reloadPayload();
+        toast("Block rule added and applied to traffic view");
+      } catch (error) { toast(error.message, true); }
+    });
+
+    $("#firewall-generate").addEventListener("click", async () => {
+      if (!backend) return toast("Start the local server to generate firewall commands", true);
+      try {
+        const platform = $("#firewall-platform").value;
+        const commands = [];
+        for (const rule of status.blockRules || []) {
+          commands.push(`# ${rule.id} ${rule.field} ${rule.value}`);
+          const result = await post("/api/block/firewall", { rule, platform });
+          commands.push(...result.commands);
+        }
+        $("#firewall-output").textContent = commands.length ? commands.join("\n") : "No rules configured.";
+        toast(commands.length ? "Firewall commands generated for review" : "No rules configured");
+      } catch (error) { toast(error.message, true); }
+    });
+
+    $("#firewall-copy").addEventListener("click", async () => {
+      const text = $("#firewall-output").textContent;
+      if (!text || text === "No rules yet.") return toast("No commands to copy", true);
+      try { await navigator.clipboard.writeText(text); toast("Commands copied"); }
+      catch (error) { toast("Clipboard unavailable; select the text manually", true); }
+    });
+  }
+
+  bindEvents();
+  renderAll();
+  const params = new URLSearchParams(location.search);
+  const alertParam = params.get("alert");
+  const flowParam = params.get("flow");
+  if (alertParam) openAlertDrawer(decodeURIComponent(alertParam));
+  else if (flowParam) openFlowDrawer(Number(flowParam));
+  refreshStatus();
 })();

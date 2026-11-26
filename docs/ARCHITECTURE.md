@@ -76,3 +76,55 @@ The legal layer never influences the detection decision. It enriches the alert a
 | Change detection sensitivity | Tune `anomaly_threshold_quantile` or `classifier_confidence_threshold` |
 | Swap the anomaly model | Replace `self.forest` with any estimator exposing `fit` and `score_samples` |
 | Add an output format | Add a renderer in `ai_ids.alerting` and call it from `save_reports` |
+
+## Local runtime architecture (v1.1)
+
+The static dashboard remains backend-free for GitHub Pages, while the local
+run adds a standard-library HTTP server:
+
+```text
+Browser dashboard (HTML/CSS/JS + Chart.js)
+        |
+        | REST/JSON
+        v
+ai_ids.local_server (ThreadingHTTPServer)
+        |
+        +--> ai_ids.local_analysis -- sample/real/live CSV + saved models
+        |          |
+        |          +--> ai_ids.pipeline -> ai_ids.alerting
+        |
+        +--> ai_ids.sniffer (Scapy AsyncSniffer)
+        |          |
+        |          +--> FlowAggregator -> data/live_traffic.csv
+        |
+        +--> ai_ids.blocking -- config/block_rules.json
+                   |
+                   +--> capture marking + reviewable firewall commands
+```
+
+| Endpoint group | Purpose |
+| --- | --- |
+| `/api/status`, `/api/dashboard`, `/api/traffic` | Source state, dashboard payload and Wireshark-like flow filtering |
+| `/api/source`, `/api/analyze` | Switch between sample, real and live sources and rescore flows |
+| `/api/sniff/start`, `/api/sniff/stop` | Start or stop local capture safely; stopping flushes and analyses the CSV |
+| `/api/block/*` | Add, remove, test and translate block rules into OS firewall commands |
+| `/api/report`, `/api/download` | Generate a timestamped bundle and download the ZIP |
+
+The server never changes host firewall state. True host-level enforcement is a
+separate administrator/root action using the generated `netsh` or `iptables`
+commands.
+
+### Data source registry
+
+`ai_ids.local_analysis.SOURCE_CONFIG` records the CSV, model directory, reports
+and display label for each source:
+
+| Source | CSV | Model | Ground truth |
+| --- | --- | --- | --- |
+| sample | `data/sample_traffic.csv` | `models/` | Yes |
+| real | `data/real_traffic.csv` | `models/real/` | Yes |
+| live | `data/live_traffic.csv` | `models/` | No |
+
+For sample and real datasets, endpoint/IP fields are deterministic synthetic
+identifiers added only for the traffic view. They are never used as model
+features. Live captures use observed addresses and ports.

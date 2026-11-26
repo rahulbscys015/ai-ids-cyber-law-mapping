@@ -1,0 +1,63 @@
+{
+  "dataset": "NSL-KDD KDDTrain+ / KDDTest+ (family-balanced samples)",
+  "train_rows": 20000,
+  "test_rows": 8000,
+  "precision": 0.9816,
+  "recall": 0.4172,
+  "f1": 0.5855,
+  "accuracy": 0.5275,
+  "confusion_matrix": [
+    [
+      1550,
+      50
+    ],
+    [
+      3730,
+      2670
+    ]
+  ],
+  "confusion_matrix_labels": [
+    "normal",
+    "anomaly"
+  ],
+  "flagged_with_category": 2341,
+  "category_accuracy_on_flagged": 0.871,
+  "per_family": {
+    "dos": {
+      "rows": 1600,
+      "detected": 1168,
+      "recall": 0.73,
+      "classified_correctly": 1115
+    },
+    "probe": {
+      "rows": 1600,
+      "detected": 1387,
+      "recall": 0.8669,
+      "classified_correctly": 880
+    },
+    "r2l": {
+      "rows": 1600,
+      "detected": 73,
+      "recall": 0.0456,
+      "classified_correctly": 2
+    },
+    "u2r": {
+      "rows": 1600,
+      "detected": 42,
+      "recall": 0.0262,
+      "classified_correctly": 42
+    },
+    "normal": {
+      "rows": 1600,
+      "false_positives": 50,
+      "specificity": 0.9688
+    }
+  },
+  "model_path": "models\\real\\ids_model.joblib",
+  "model_threshold": 0.3547,
+  "reports": {
+    "json": "outputs\\real_alerts.json",
+    "markdown": "outputs\\real_alerts.md",
+    "html": "outputs\\real_ids_report.html"
+  }
+}

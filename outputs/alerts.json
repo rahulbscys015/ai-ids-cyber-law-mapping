@@ -1,7 +1,7 @@
 {
   "disclaimer": "Indicative technical mapping for security triage only. It is not legal advice and does not determine liability or reporting obligations. Statutory references, especially national cybercrime law, must be confirmed with qualified legal counsel and the current version of the cited instrument.",
   "summary": {
-    "generated_at": "2026-11-26T01:08:06+00:00",
+    "generated_at": "2026-11-26T02:05:41+00:00",
     "total_flows": 2900,
     "flagged_flows": 920,
     "anomaly_rate": 0.3172,
@@ -44,7 +44,7 @@
   "alerts": [
     {
       "alert_id": "IDS-00004",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 4,
       "anomaly_score": 0.5959,
       "threshold": 0.5386,
@@ -169,7 +169,7 @@
     },
     {
       "alert_id": "IDS-00007",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 7,
       "anomaly_score": 0.4436,
       "threshold": 0.5386,
@@ -300,7 +300,7 @@
     },
     {
       "alert_id": "IDS-00017",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 17,
       "anomaly_score": 0.5124,
       "threshold": 0.5386,
@@ -464,7 +464,7 @@
     },
     {
       "alert_id": "IDS-00019",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 19,
       "anomaly_score": 0.608,
       "threshold": 0.5386,
@@ -590,7 +590,7 @@
     },
     {
       "alert_id": "IDS-00025",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 25,
       "anomaly_score": 0.608,
       "threshold": 0.5386,
@@ -715,7 +715,7 @@
     },
     {
       "alert_id": "IDS-00030",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 30,
       "anomaly_score": 0.4434,
       "threshold": 0.5386,
@@ -846,7 +846,7 @@
     },
     {
       "alert_id": "IDS-00035",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 35,
       "anomaly_score": 0.5781,
       "threshold": 0.5386,
@@ -971,7 +971,7 @@
     },
     {
       "alert_id": "IDS-00037",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 37,
       "anomaly_score": 0.531,
       "threshold": 0.5386,
@@ -1109,7 +1109,7 @@
     },
     {
       "alert_id": "IDS-00038",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 38,
       "anomaly_score": 0.6171,
       "threshold": 0.5386,
@@ -1235,7 +1235,7 @@
     },
     {
       "alert_id": "IDS-00044",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 44,
       "anomaly_score": 0.5063,
       "threshold": 0.5386,
@@ -1379,7 +1379,7 @@
     },
     {
       "alert_id": "IDS-00048",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 48,
       "anomaly_score": 0.4957,
       "threshold": 0.5386,
@@ -1543,7 +1543,7 @@
     },
     {
       "alert_id": "IDS-00049",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 49,
       "anomaly_score": 0.6024,
       "threshold": 0.5386,
@@ -1668,7 +1668,7 @@
     },
     {
       "alert_id": "IDS-00052",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 52,
       "anomaly_score": 0.5943,
       "threshold": 0.5386,
@@ -1793,7 +1793,7 @@
     },
     {
       "alert_id": "IDS-00055",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 55,
       "anomaly_score": 0.5677,
       "threshold": 0.5386,
@@ -1931,7 +1931,7 @@
     },
     {
       "alert_id": "IDS-00063",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 63,
       "anomaly_score": 0.552,
       "threshold": 0.5386,
@@ -2069,7 +2069,7 @@
     },
     {
       "alert_id": "IDS-00068",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 68,
       "anomaly_score": 0.4892,
       "threshold": 0.5386,
@@ -2213,7 +2213,7 @@
     },
     {
       "alert_id": "IDS-00074",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 74,
       "anomaly_score": 0.5726,
       "threshold": 0.5386,
@@ -2351,7 +2351,7 @@
     },
     {
       "alert_id": "IDS-00076",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 76,
       "anomaly_score": 0.5023,
       "threshold": 0.5386,
@@ -2515,7 +2515,7 @@
     },
     {
       "alert_id": "IDS-00081",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 81,
       "anomaly_score": 0.5086,
       "threshold": 0.5386,
@@ -2679,7 +2679,7 @@
     },
     {
       "alert_id": "IDS-00085",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 85,
       "anomaly_score": 0.4821,
       "threshold": 0.5386,
@@ -2810,7 +2810,7 @@
     },
     {
       "alert_id": "IDS-00086",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 86,
       "anomaly_score": 0.6279,
       "threshold": 0.5386,
@@ -2936,7 +2936,7 @@
     },
     {
       "alert_id": "IDS-00088",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 88,
       "anomaly_score": 0.5508,
       "threshold": 0.5386,
@@ -3074,7 +3074,7 @@
     },
     {
       "alert_id": "IDS-00105",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 105,
       "anomaly_score": 0.6134,
       "threshold": 0.5386,
@@ -3199,7 +3199,7 @@
     },
     {
       "alert_id": "IDS-00107",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 107,
       "anomaly_score": 0.5339,
       "threshold": 0.5386,
@@ -3363,7 +3363,7 @@
     },
     {
       "alert_id": "IDS-00115",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 115,
       "anomaly_score": 0.5151,
       "threshold": 0.5386,
@@ -3501,7 +3501,7 @@
     },
     {
       "alert_id": "IDS-00117",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 117,
       "anomaly_score": 0.4709,
       "threshold": 0.5386,
@@ -3632,7 +3632,7 @@
     },
     {
       "alert_id": "IDS-00118",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 118,
       "anomaly_score": 0.4432,
       "threshold": 0.5386,
@@ -3763,7 +3763,7 @@
     },
     {
       "alert_id": "IDS-00120",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 120,
       "anomaly_score": 0.5513,
       "threshold": 0.5386,
@@ -3901,7 +3901,7 @@
     },
     {
       "alert_id": "IDS-00128",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 128,
       "anomaly_score": 0.4983,
       "threshold": 0.5386,
@@ -4039,7 +4039,7 @@
     },
     {
       "alert_id": "IDS-00131",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 131,
       "anomaly_score": 0.4529,
       "threshold": 0.5386,
@@ -4170,7 +4170,7 @@
     },
     {
       "alert_id": "IDS-00132",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 132,
       "anomaly_score": 0.6258,
       "threshold": 0.5386,
@@ -4296,7 +4296,7 @@
     },
     {
       "alert_id": "IDS-00133",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 133,
       "anomaly_score": 0.6253,
       "threshold": 0.5386,
@@ -4422,7 +4422,7 @@
     },
     {
       "alert_id": "IDS-00134",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 134,
       "anomaly_score": 0.5671,
       "threshold": 0.5386,
@@ -4560,7 +4560,7 @@
     },
     {
       "alert_id": "IDS-00135",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 135,
       "anomaly_score": 0.6042,
       "threshold": 0.5386,
@@ -4685,7 +4685,7 @@
     },
     {
       "alert_id": "IDS-00137",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 137,
       "anomaly_score": 0.6114,
       "threshold": 0.5386,
@@ -4811,7 +4811,7 @@
     },
     {
       "alert_id": "IDS-00138",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 138,
       "anomaly_score": 0.4912,
       "threshold": 0.5386,
@@ -4955,7 +4955,7 @@
     },
     {
       "alert_id": "IDS-00140",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 140,
       "anomaly_score": 0.4399,
       "threshold": 0.5386,
@@ -5086,7 +5086,7 @@
     },
     {
       "alert_id": "IDS-00141",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 141,
       "anomaly_score": 0.4893,
       "threshold": 0.5386,
@@ -5230,7 +5230,7 @@
     },
     {
       "alert_id": "IDS-00142",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 142,
       "anomaly_score": 0.6156,
       "threshold": 0.5386,
@@ -5356,7 +5356,7 @@
     },
     {
       "alert_id": "IDS-00143",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 143,
       "anomaly_score": 0.6096,
       "threshold": 0.5386,
@@ -5482,7 +5482,7 @@
     },
     {
       "alert_id": "IDS-00148",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 148,
       "anomaly_score": 0.5137,
       "threshold": 0.5386,
@@ -5646,7 +5646,7 @@
     },
     {
       "alert_id": "IDS-00151",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 151,
       "anomaly_score": 0.6297,
       "threshold": 0.5386,
@@ -5771,7 +5771,7 @@
     },
     {
       "alert_id": "IDS-00153",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 153,
       "anomaly_score": 0.6219,
       "threshold": 0.5386,
@@ -5896,7 +5896,7 @@
     },
     {
       "alert_id": "IDS-00154",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 154,
       "anomaly_score": 0.5975,
       "threshold": 0.5386,
@@ -6034,7 +6034,7 @@
     },
     {
       "alert_id": "IDS-00156",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 156,
       "anomaly_score": 0.588,
       "threshold": 0.5386,
@@ -6160,7 +6160,7 @@
     },
     {
       "alert_id": "IDS-00161",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 161,
       "anomaly_score": 0.6137,
       "threshold": 0.5386,
@@ -6285,7 +6285,7 @@
     },
     {
       "alert_id": "IDS-00164",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 164,
       "anomaly_score": 0.4492,
       "threshold": 0.5386,
@@ -6416,7 +6416,7 @@
     },
     {
       "alert_id": "IDS-00165",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 165,
       "anomaly_score": 0.4974,
       "threshold": 0.5386,
@@ -6580,7 +6580,7 @@
     },
     {
       "alert_id": "IDS-00166",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 166,
       "anomaly_score": 0.485,
       "threshold": 0.5386,
@@ -6724,7 +6724,7 @@
     },
     {
       "alert_id": "IDS-00169",
-      "timestamp": "2026-11-26T01:08:06+00:00",
+      "timestamp": "2026-11-26T02:05:41+00:00",
       "row_index": 169,
       "anomaly_score": 0.4586,
       "threshold": 0.5386,

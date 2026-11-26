@@ -1,98 +1,74 @@
-"""Build static dashboard data from AI-IDS outputs and the generated traffic CSV."""
+"""Build the static, multi-source dashboard data file.
+
+The generated ``dashboard/data.js`` contains sample, real and live payloads so
+the dashboard works on GitHub Pages without a backend. When served by
+``ai_ids.local_server`` the same UI additionally calls the local APIs for live
+sniffing, blocking and one-click reports.
+"""
+
 from __future__ import annotations
 
-import csv
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUTS = ROOT / "outputs"
+sys.path.insert(0, str(ROOT / "src"))
+
+from ai_ids.local_analysis import build_payload, sources  # noqa: E402
+
 DASHBOARD = ROOT / "dashboard"
-BUCKET_SIZE = 100
-
-
-def load_json(name: str) -> dict:
-    with (OUTPUTS / name).open("r", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def traffic_series(csv_path: Path, bucket_size: int = BUCKET_SIZE) -> dict:
-    labels, attacks, normal = [], [], []
-    bucket_total = 0
-    bucket_attacks = 0
-    with csv_path.open("r", encoding="utf-8", newline="") as handle:
-        for row_number, row in enumerate(csv.DictReader(handle), start=1):
-            bucket_total += 1
-            if row.get("label", "").strip().lower() != "normal":
-                bucket_attacks += 1
-            if bucket_total == bucket_size:
-                labels.append(f"{(row_number - bucket_size + 1)}-{row_number}")
-                attacks.append(bucket_attacks)
-                normal.append(bucket_total - bucket_attacks)
-                bucket_total = 0
-                bucket_attacks = 0
-    if bucket_total:
-        labels.append(f"{(row_number - bucket_total + 1)}-{row_number}")
-        attacks.append(bucket_attacks)
-        normal.append(bucket_total - bucket_attacks)
-    return {"labels": labels, "attacks": attacks, "normal": normal}
-
-
-def title_case(value: str) -> str:
-    return value.replace("_", " ").replace("c2", "C2").replace("r2l", "R2L").replace("u2r", "U2R").title()
 
 
 def main() -> None:
-    alerts_doc = load_json("alerts.json")
-    evaluation = load_json("evaluation.json")
-    summary = alerts_doc["summary"]
+    payloads: dict[str, dict] = {}
+    for source in sources():
+        try:
+            payloads[source] = build_payload(source, traffic_limit=2500)
+        except Exception as exc:
+            payloads[source] = {
+                "meta": {
+                    "source": source,
+                    "sourceLabel": source.title(),
+                    "generatedAt": "—",
+                    "totalFlows": 0,
+                    "flaggedFlows": 0,
+                    "anomalyRate": 0,
+                    "threshold": 0,
+                    "alertsReported": 0,
+                    "disclaimer": f"Data not available: {exc}",
+                    "flowsAvailable": 0,
+                    "flowsInTable": 0,
+                },
+                "metrics": {},
+                "charts": {
+                    "traffic": {"labels": [], "attacks": [], "normal": []},
+                    "categories": {"labels": [], "values": [], "raw": {}},
+                    "severity": {"labels": ["Critical", "High", "Medium"], "values": [0, 0, 0]},
+                    "frameworks": {"labels": [], "values": []},
+                    "confusion": {"matrix": [[0, 0], [0, 0]], "labels": ["normal", "anomaly"]},
+                    "protocols": {"labels": [], "values": []},
+                    "services": {"labels": [], "values": []},
+                    "talkers": {"labels": [], "values": []},
+                    "ports": {"labels": [], "values": []},
+                },
+                "alerts": [],
+                "flows": [],
+            }
 
-    categories = summary["category_counts"]
-    severities = summary["severity_counts"]
-    frameworks = summary["framework_counts"]
-
-    payload = {
-        "meta": {
-            "generatedAt": summary["generated_at"],
-            "totalFlows": summary["total_flows"],
-            "flaggedFlows": summary["flagged_flows"],
-            "anomalyRate": summary["anomaly_rate"],
-            "threshold": summary["threshold"],
-            "alertsReported": summary["alerts_reported"],
-            "model": summary["model"],
-            "disclaimer": alerts_doc["disclaimer"],
-            "repoUrl": "https://github.com/rahulbscys015/ai-ids-cyber-law-mapping",
-            "profileUrl": "https://github.com/rahulbscys015",
-        },
-        "metrics": evaluation,
-        "charts": {
-            "traffic": traffic_series(ROOT / "data" / "sample_traffic.csv"),
-            "categories": {
-                "labels": [title_case(k) for k in categories],
-                "values": [categories[k] for k in categories],
-                "raw": categories,
-            },
-            "severity": {
-                "labels": ["Critical", "High", "Medium"],
-                "values": [severities.get(k, 0) for k in ("Critical", "High", "Medium")],
-            },
-            "frameworks": {
-                "labels": list(frameworks),
-                "values": [frameworks[k] for k in frameworks],
-            },
-            "confusion": {
-                "matrix": evaluation["confusion_matrix"],
-                "labels": evaluation["confusion_matrix_labels"],
-            },
-        },
-        "alerts": alerts_doc["alerts"],
+    document = {
+        "static": True,
+        "activeSource": "sample",
+        "sources": payloads,
     }
-
     DASHBOARD.mkdir(parents=True, exist_ok=True)
     target = DASHBOARD / "data.js"
-    encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    encoded = json.dumps(document, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     target.write_text(f"window.IDS_DASHBOARD_DATA = {encoded};\n", encoding="utf-8")
     print(f"Wrote {target} ({target.stat().st_size:,} bytes)")
+    for source, payload in payloads.items():
+        print(f"  {source}: {payload['meta'].get('flowsAvailable', 0)} flows, "
+              f"{len(payload.get('alerts', []))} alerts")
 
 
 if __name__ == "__main__":

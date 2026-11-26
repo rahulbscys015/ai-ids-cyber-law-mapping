@@ -1,6 +1,8 @@
-# Sample outputs
+# Outputs
 
-These files are committed as evidence of a real end-to-end run (`python -m ai_ids demo` on 2,900 generated flows, after `python -m pip install -e .`).
+These files are committed as evidence of real end-to-end runs.
+
+## Sample run (`python -m ai_ids demo`)
 
 | File | Purpose |
 | --- | --- |
@@ -9,11 +11,42 @@ These files are committed as evidence of a real end-to-end run (`python -m ai_id
 | `ids_report.html` | Self-contained HTML briefing that opens offline in any browser |
 | `evaluation.json` | Held-out precision, recall, F1, accuracy and confusion matrix |
 
-Regenerate everything with:
+## Real NSL-KDD run (`python scripts/train_real.py`)
+
+| File | Purpose |
+| --- | --- |
+| `real_alerts.json`, `real_alerts.md`, `real_ids_report.html` | Real-dataset detection reports |
+| `real_evaluation.json` | Held-out metrics and per-family recall |
+| `real_dataset_manifest.json` | Source hashes, row counts and sampling provenance |
+
+See [docs/DATASET_REAL.md](../docs/DATASET_REAL.md) for attribution and limitations.
+
+## Local dashboard / live mode
+
+| File or folder | Purpose |
+| --- | --- |
+| `block_log.jsonl` | Append-only record of flows matched by a block rule during capture |
+| `live_reports/` | Reports produced by analysing `data/live_traffic.csv` |
+| `sample_reports/`, `real_reports/` | Source-specific reports produced by the dashboard Analyse action |
+| `reports/` | One-click bundles: `alerts.json`, `alerts.md`, `ids_report.html`, scored flows, evaluation, block log, firewall commands, summary and ZIP |
+| `latest_report.json` | Pointer to the most recent generated bundle |
+
+Regenerate the sample run with:
 
 ```powershell
 python -m ai_ids demo --output outputs
 python -m ai_ids evaluate --output outputs/evaluation.json
 ```
 
-The trained model in `models/` is intentionally not committed because it is fully reproducible from the dataset and configuration.
+Regenerate the real run with:
+
+```powershell
+python scripts/prepare_real_dataset.py
+python scripts/train_real.py
+```
+
+Generate a one-click bundle from the dashboard, or:
+
+```powershell
+python -m ai_ids report --source live
+```

@@ -89,3 +89,18 @@ Mappings are deduplicated by `(framework, reference)`, so a feature trigger that
 - HIPAA Security Rule, 45 CFR 164.312.
 - Prevention of Electronic Crimes Act 2016 (Pakistan), sections 3, 4, 5, 7 and 23. Section numbering for malicious code reflects the post-2025 amendment; verify the current text before operational use.
 - MITRE ATT&CK Enterprise techniques.
+
+## Blocking and local enforcement note
+
+Block rules in `config/block_rules.json` are technical triage controls. They can
+match source/destination IP, source/destination port, protocol, service, TCP
+flag or any text key, then either block the flow inside the local capture or
+raise an alert only. The dashboard also generates Windows `netsh` and Linux
+`iptables` commands for administrator/root review.
+
+A block decision is **not** a legal determination. Before enforcing a block in
+production, confirm the organisation's authorisation, privacy notices,
+retention policy and applicable law. PECA, GDPR, HIPAA and PCI references in an
+alert do not by themselves authorise interception, disclosure or service
+denial. The application never applies generated firewall commands
+automatically; that deliberate boundary keeps human accountability explicit.

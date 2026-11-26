@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI-IDS SOC Dashboard</title>
-  <meta name="description" content="Interactive SOC dashboard for the AI-Based Intrusion Detection System: traffic, attack categories, severity, compliance mapping and model performance.">
+  <meta name="description" content="Interactive SOC dashboard for the AI-Based Intrusion Detection System: sample, real and live traffic, Wireshark-style analysis, explainable alerts, block rules and one-click reports.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -22,21 +22,54 @@
       <div class="brand-mark" aria-hidden="true">AI</div>
       <div>
         <h1>AI-IDS <span>SOC Dashboard</span></h1>
-        <p>Hybrid anomaly + classification detection with explainable cyber-law mapping</p>
+        <p>Sample, real and live traffic analysis with explainable cyber-law mapping</p>
       </div>
     </div>
     <div class="topbar-right">
-      <div class="status"><span class="pulse"></span> Demo run verified</div>
+      <div class="status" id="app-status"><span class="pulse"></span> Loading</div>
       <a class="btn-ghost" id="repo-link" href="https://github.com/rahulbscys015/ai-ids-cyber-law-mapping" target="_blank" rel="noopener">View source</a>
     </div>
   </header>
 
   <main class="shell">
+    <section class="control-bar" aria-label="Data source and local controls">
+      <div class="control-group">
+        <span class="control-label">Data source</span>
+        <div class="segmented" id="source-switch">
+          <button type="button" data-source="sample" class="active">Sample</button>
+          <button type="button" data-source="real">Real</button>
+          <button type="button" data-source="live">Live local</button>
+        </div>
+      </div>
+      <div class="control-group grow">
+        <span class="control-label">Capture interface</span>
+        <input id="interface" type="text" placeholder="default (leave blank)" aria-label="Capture interface">
+      </div>
+      <div class="control-group grow">
+        <span class="control-label">BPF filter</span>
+        <input id="capture-filter" type="text" placeholder="tcp or udp port 53" aria-label="BPF capture filter">
+      </div>
+      <div class="control-group small">
+        <span class="control-label">Max packets</span>
+        <input id="max-packets" type="number" min="0" value="0" aria-label="Maximum packets">
+      </div>
+      <div class="control-actions">
+        <button type="button" class="btn-primary" id="sniff-start">Start sniffing</button>
+        <button type="button" class="btn-danger" id="sniff-stop" disabled>Stop</button>
+        <button type="button" class="btn-secondary" id="analyze">Analyse</button>
+        <button type="button" class="btn-secondary" id="report">Generate report</button>
+        <a class="btn-secondary link-button" id="download-report" href="#" aria-disabled="true">Download</a>
+      </div>
+    </section>
+    <p class="control-hint" id="control-hint">Static view. Run the local server for sniffing, blocking and one-click reports.</p>
+
     <section class="meta-strip" aria-label="Run information">
       <div><span class="meta-label">Generated</span><strong id="meta-generated">—</strong></div>
-      <div><span class="meta-label">Dataset</span><strong>Synthetic network flows · deterministic</strong></div>
+      <div><span class="meta-label">Dataset</span><strong id="meta-dataset">—</strong></div>
       <div><span class="meta-label">Detector</span><strong>Isolation Forest + Random Forest</strong></div>
-      <div><span class="meta-label">Confidence gate</span><strong>0.75</strong></div>
+      <div><span class="meta-label">Confidence gate</span><strong id="meta-threshold">0.75</strong></div>
+      <div><span class="meta-label">Source</span><strong id="meta-source">—</strong></div>
+      <div><span class="meta-label">Sniffer</span><strong id="meta-sniffer">Idle</strong></div>
     </section>
 
     <section class="kpis" id="kpis" aria-label="Key metrics"></section>
@@ -54,55 +87,108 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <div>
-            <h2>Attack categories</h2>
-            <p>Flagged flows by classified attack type</p>
-          </div>
-        </div>
+        <div class="card-head"><div><h2>Attack categories</h2><p>Flagged flows by classified attack type</p></div></div>
         <div class="canvas-wrap"><canvas id="categoryChart"></canvas></div>
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <div>
-            <h2>Severity mix</h2>
-            <p>Escalation based on category and anomaly margin</p>
-          </div>
-        </div>
+        <div class="card-head"><div><h2>Severity mix</h2><p>Escalation based on category and anomaly margin</p></div></div>
         <div class="canvas-wrap"><canvas id="severityChart"></canvas></div>
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <div>
-            <h2>Framework coverage</h2>
-            <p>Alerts mapped to control and statutory references</p>
-          </div>
-        </div>
+        <div class="card-head"><div><h2>Framework coverage</h2><p>Alerts mapped to control and statutory references</p></div></div>
         <div class="canvas-wrap"><canvas id="frameworkChart"></canvas></div>
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <div>
-            <h2>Model performance</h2>
-            <p>Held-out 70/30 stratified evaluation</p>
-          </div>
-        </div>
+        <div class="card-head"><div><h2>Model performance</h2><p id="performance-caption">Held-out evaluation</p></div></div>
         <div class="canvas-wrap"><canvas id="performanceChart"></canvas></div>
         <div class="metrics-row" id="metrics-row"></div>
       </article>
 
       <article class="card confusion-card">
-        <div class="card-head">
-          <div>
-            <h2>Confusion matrix</h2>
-            <p>Held-out test set · 870 flows</p>
-          </div>
-        </div>
+        <div class="card-head"><div><h2>Confusion matrix</h2><p id="confusion-caption">Held-out test set</p></div></div>
         <div id="confusion" class="confusion"></div>
       </article>
+
+      <article class="card">
+        <div class="card-head"><div><h2>Protocol distribution</h2><p>Observed flows by captured protocol</p></div></div>
+        <div class="canvas-wrap"><canvas id="protocolChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><h2>Top talkers</h2><p>Most frequent source addresses</p></div></div>
+        <div class="canvas-wrap"><canvas id="talkerChart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="card traffic-card">
+      <div class="card-head traffic-head">
+        <div>
+          <h2>Traffic capture view</h2>
+          <p id="traffic-caption">Wireshark-style flow list with protocol, endpoints, length and analysis fields</p>
+        </div>
+        <div class="filters">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="traffic-search" type="search" placeholder="Search IP, port, service, info…" aria-label="Search traffic">
+          </label>
+          <select id="protocol-filter" aria-label="Filter by protocol"><option value="">All protocols</option></select>
+          <select id="label-filter" aria-label="Filter by label"><option value="">All labels</option></select>
+          <select id="traffic-severity-filter" aria-label="Filter traffic by severity"><option value="">All severities</option></select>
+          <label class="check-filter"><input id="blocked-filter" type="checkbox"> Blocked only</label>
+          <select id="page-size" aria-label="Rows per page">
+            <option value="50">50 rows</option><option value="100">100 rows</option>
+            <option value="250">250 rows</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="traffic-table">
+          <thead><tr>
+            <th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th>
+            <th>Length</th><th>Info</th><th>Label</th><th>Severity</th><th>Block</th><th></th>
+          </tr></thead>
+          <tbody id="traffic-body"></tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span id="traffic-visible-count"></span><span>Click a flow for full feature and rule detail</span></div>
+    </section>
+
+    <section class="card block-card">
+      <div class="card-head">
+        <div><h2>Block rules</h2><p>Match local traffic by IP, port, protocol, service or any key; generate firewall commands</p></div>
+      </div>
+      <div class="block-layout">
+        <form id="block-form" class="block-form">
+          <select id="block-field" aria-label="Block field">
+            <option value="src_ip">Source IP</option><option value="dst_ip">Destination IP</option>
+            <option value="src_port">Source port</option><option value="dst_port">Destination port</option>
+            <option value="protocol">Protocol</option><option value="service">Service</option>
+            <option value="flag">TCP flag</option><option value="key">Any key/text</option>
+          </select>
+          <select id="block-operator" aria-label="Match operator">
+            <option value="equals">equals</option><option value="contains">contains</option>
+            <option value="prefix">prefix</option>
+          </select>
+          <input id="block-value" type="text" placeholder="value, e.g. 192.168.1.10 or tcp" aria-label="Block value" required>
+          <select id="block-action" aria-label="Rule action">
+            <option value="block">Block</option><option value="alert">Alert only</option>
+          </select>
+          <button type="submit" class="btn-primary">Add rule</button>
+        </form>
+        <div class="block-rules" id="block-rules"></div>
+      </div>
+      <div class="firewall-row">
+        <button type="button" class="btn-secondary" id="firewall-generate">Generate firewall commands</button>
+        <select id="firewall-platform" aria-label="Firewall platform">
+          <option value="windows">Windows netsh</option><option value="linux">Linux iptables</option>
+        </select>
+        <button type="button" class="btn-secondary" id="firewall-copy">Copy</button>
+      </div>
+      <pre id="firewall-output">No rules yet.</pre>
+      <p class="fine-print">Rules block matching packets inside the local capture and produce reviewable OS firewall commands. Host-level enforcement needs administrator/root rights and is never applied automatically.</p>
     </section>
 
     <section class="card alerts-card">
@@ -123,12 +209,10 @@
       </div>
       <div class="table-wrap">
         <table class="alerts-table">
-          <thead>
-            <tr>
-              <th>Alert ID</th><th>Severity</th><th>Classification</th><th>Detector</th>
-              <th>Score</th><th>Confidence</th><th>Primary driver</th><th>MITRE</th><th></th>
-            </tr>
-          </thead>
+          <thead><tr>
+            <th>Alert ID</th><th>Severity</th><th>Classification</th><th>Detector</th>
+            <th>Score</th><th>Confidence</th><th>Primary driver</th><th>MITRE</th><th></th>
+          </tr></thead>
           <tbody id="alerts-body"></tbody>
         </table>
       </div>
@@ -148,5 +232,6 @@
       <div id="drawer-content"></div>
     </div>
   </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -1,0 +1,299 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>AI IDS Alert Report</title><style>
+
+:root { color-scheme: light; font-family: Segoe UI, Arial, sans-serif; }
+body { margin: 0; background: #f4f6f9; color: #1c2733; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+h1 { color: #12395c; font-size: 28px; margin-bottom: 4px; }
+h2 { color: #12395c; font-size: 21px; border-bottom: 2px solid #d8e2ec; padding-bottom: 6px; margin-top: 34px; }
+h3 { color: #1b4f7a; font-size: 17px; margin-bottom: 6px; }
+.sub { color: #5b6b7b; font-size: 14px; }
+.note { background: #fff8e6; border-left: 4px solid #d99b16; padding: 10px 14px; font-size: 13px; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; background: #fff; margin: 12px 0 20px; font-size: 13px; }
+th, td { border: 1px solid #d8e2ec; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #eaf1f7; color: #12395c; }
+tr:nth-child(even) td { background: #fafcfd; }
+.alert { background: #fff; border: 1px solid #d8e2ec; border-left: 5px solid #2f6fa8; padding: 16px 18px; margin: 16px 0; }
+.alert.Critical { border-left-color: #c0392b; }
+.alert.High { border-left-color: #e07b39; }
+.alert.Medium { border-left-color: #d4a72c; }
+.tag { display: inline-block; background: #eaf1f7; color: #12395c; border-radius: 3px; padding: 2px 8px; font-size: 12px; margin-right: 6px; }
+ul { margin: 6px 0 0 18px; padding: 0; font-size: 13px; }
+
+</style></head><body><div class='wrap'>
+<h1>AI-Based Intrusion Detection System</h1>
+<p class='sub'>Explainable anomaly detection with cyber law mapping</p>
+<p class='sub'>Generated: 2026-11-26T20:48:57+00:00</p>
+<div class='note'><strong>Disclaimer:</strong> Indicative technical triage only. Legal mappings are not legal advice. Live traffic has no ground truth; performance figures shown in live mode come from the reference model evaluation.</div>
+<h2>Executive summary</h2>
+<table><tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Total flows analysed</td><td>2,900</td></tr>
+<tr><td>Flagged anomalies</td><td>920</td></tr>
+<tr><td>Anomaly rate</td><td>31.72%</td></tr>
+<tr><td>Decision threshold</td><td>0.5386</td></tr>
+</table>
+<h2>Severity and category distribution</h2><table>
+<tr><th>Severity</th><th>Count</th><th>Category</th><th>Count</th></tr>
+<tr><td>Critical</td><td>300</td><td>c2_beacon</td><td>150</td></tr>
+<tr><td>High</td><td>450</td><td>dos</td><td>150</td></tr>
+<tr><td>Medium</td><td>170</td><td>exfiltration</td><td>150</td></tr>
+<tr><td></td><td></td><td>probe</td><td>150</td></tr>
+<tr><td></td><td></td><td>r2l</td><td>150</td></tr>
+<tr><td></td><td></td><td>u2r</td><td>150</td></tr>
+<tr><td></td><td></td><td>unknown</td><td>20</td></tr>
+</table><h2>Compliance framework coverage</h2><table>
+<tr><th>Framework</th><th>Mappings</th></tr>
+<tr><td>GDPR</td><td>1070</td></tr>
+<tr><td>HIPAA Security Rule</td><td>450</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>1520</td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>1520</td></tr>
+<tr><td>NIST CSF 2.0</td><td>1540</td></tr>
+<tr><td>PCI DSS v4.0</td><td>1048</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>1070</td></tr>
+</table><h2>Alert overview</h2><table>
+<tr><th>Alert</th><th>Row</th><th>Severity</th><th>Source</th><th>Category</th><th>Score</th><th>MITRE</th></tr>
+<tr><td>IDS-00004</td><td>4</td><td>Medium</td><td>both</td><td>probe</td><td>0.5959</td><td>T1046</td></tr>
+<tr><td>IDS-00007</td><td>7</td><td>High</td><td>classifier</td><td>c2_beacon</td><td>0.4436</td><td>T1071</td></tr>
+<tr><td>IDS-00017</td><td>17</td><td>Critical</td><td>classifier</td><td>exfiltration</td><td>0.5124</td><td>T1041, T1048</td></tr>
+<tr><td>IDS-00019</td><td>19</td><td>High</td><td>both</td><td>dos</td><td>0.6080</td><td>T1498</td></tr>
+<tr><td>IDS-00025</td><td>25</td><td>Medium</td><td>both</td><td>probe</td><td>0.6080</td><td>T1046</td></tr>
+<tr><td>IDS-00030</td><td>30</td><td>High</td><td>classifier</td><td>c2_beacon</td><td>0.4434</td><td>T1071</td></tr>
+<tr><td>IDS-00035</td><td>35</td><td>Medium</td><td>both</td><td>probe</td><td>0.5781</td><td>T1046</td></tr>
+<tr><td>IDS-00037</td><td>37</td><td>High</td><td>classifier</td><td>r2l</td><td>0.5310</td><td>T1110, T1078</td></tr>
+<tr><td>IDS-00038</td><td>38</td><td>High</td><td>both</td><td>dos</td><td>0.6171</td><td>T1498</td></tr>
+<tr><td>IDS-00044</td><td>44</td><td>Critical</td><td>classifier</td><td>u2r</td><td>0.5063</td><td>T1068, T1027</td></tr>
+<tr><td>IDS-00048</td><td>48</td><td>Critical</td><td>classifier</td><td>exfiltration</td><td>0.4957</td><td>T1041, T1048</td></tr>
+<tr><td>IDS-00049</td><td>49</td><td>Medium</td><td>both</td><td>probe</td><td>0.6024</td><td>T1046</td></tr>
+<tr><td>IDS-00052</td><td>52</td><td>Medium</td><td>both</td><td>probe</td><td>0.5943</td><td>T1046</td></tr>
+<tr><td>IDS-00055</td><td>55</td><td>High</td><td>both</td><td>r2l</td><td>0.5677</td><td>T1110, T1078</td></tr>
+<tr><td>IDS-00063</td><td>63</td><td>High</td><td>both</td><td>r2l</td><td>0.5520</td><td>T1110, T1078</td></tr>
+<tr><td>IDS-00068</td><td>68</td><td>Critical</td><td>classifier</td><td>u2r</td><td>0.4892</td><td>T1068, T1027</td></tr>
+<tr><td>IDS-00074</td><td>74</td><td>High</td><td>both</td><td>r2l</td><td>0.5726</td><td>T1110, T1078</td></tr>
+<tr><td>IDS-00076</td><td>76</td><td>Critical</td><td>classifier</td><td>exfiltration</td><td>0.5023</td><td>T1041, T1048</td></tr>
+<tr><td>IDS-00081</td><td>81</td><td>Critical</td><td>classifier</td><td>exfiltration</td><td>0.5086</td><td>T1041, T1048</td></tr>
+<tr><td>IDS-00085</td><td>85</td><td>High</td><td>classifier</td><td>c2_beacon</td><td>0.4821</td><td>T1071</td></tr>
+<tr><td>IDS-00086</td><td>86</td><td>High</td><td>both</td><td>dos</td><td>0.6279</td><td>T1498</td></tr>
+<tr><td>IDS-00088</td><td>88</td><td>High</td><td>both</td><td>r2l</td><td>0.5508</td><td>T1110, T1078</td></tr>
+<tr><td>IDS-00105</td><td>105</td><td>Medium</td><td>both</td><td>probe</td><td>0.6134</td><td>T1046</td></tr>
+<tr><td>IDS-00107</td><td>107</td><td>Critical</td><td>classifier</td><td>exfiltration</td><td>0.5339</td><td>T1041, T1048</td></tr>
+<tr><td>IDS-00115</td><td>115</td><td>High</td><td>classifier</td><td>r2l</td><td>0.5151</td><td>T1110, T1078</td></tr>
+</table><h2>Detailed alerts</h2>
+<div class='alert Medium'><h3>IDS-00004 - Medium - probe</h3><p>Reconnaissance / port scanning. Anomaly score <strong>0.5959</strong> (threshold 0.5386); classifier confidence 100%; fired by both.</p><p><strong>Explanation:</strong> Primary drivers: flag is &#x27;S0&#x27; while typical traffic uses &#x27;SF&#x27;; same_srv_rate is 0.08 compared with a normal baseline of 0.809; dst_host_diff_srv_rate is 0.88 compared with a normal baseline of 0.088; diff_srv_rate is 0.68 compared with a normal baseline of 0.079; dst_host_same_srv_rate is 0.01 compared with a normal baseline of 0.792.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>flag</td><td>S0</td><td>SF</td><td>+0.0579</td><td>flag is &#x27;S0&#x27; while typical traffic uses &#x27;SF&#x27;</td></tr>
+<tr><td>same_srv_rate</td><td>0.083</td><td>0.809</td><td>+0.0265</td><td>same_srv_rate is 0.08 compared with a normal baseline of 0.809</td></tr>
+<tr><td>dst_host_diff_srv_rate</td><td>0.885</td><td>0.088</td><td>+0.0243</td><td>dst_host_diff_srv_rate is 0.88 compared with a normal baseline of 0.088</td></tr>
+<tr><td>diff_srv_rate</td><td>0.682</td><td>0.079</td><td>+0.0214</td><td>diff_srv_rate is 0.68 compared with a normal baseline of 0.079</td></tr>
+<tr><td>dst_host_same_srv_rate</td><td>0.012</td><td>0.792</td><td>+0.0198</td><td>dst_host_same_srv_rate is 0.01 compared with a normal baseline of 0.792</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1046</td><td>Network Service Discovery</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.AE-02</td><td>Analysis is performed to understand event activity</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(a)</td><td>Pseudonymisation and encryption</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.3</td><td>Unauthorised access to information system or data</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Correlate the scan source with authorised vulnerability scanners and asset inventory.</li>
+<li>Review exposed services and tighten perimeter rules if exposure is unnecessary.</li>
+<li>Monitor the source for follow-on intrusion attempts.</li>
+</ul></div>
+<div class='alert High'><h3>IDS-00007 - High - c2_beacon</h3><p>Command-and-control beaconing. Anomaly score <strong>0.4436</strong> (threshold 0.5386); classifier confidence 100%; fired by classifier.</p><p><strong>Explanation:</strong> Primary drivers: session duration is 61.3s versus a normal baseline of 1.4s; count is 4 connections in the observation window; normal baseline is 9; dst_host_count is 107 connections in the observation window; normal baseline is 64; same_srv_rate is 0.97 compared with a normal baseline of 0.809; 4 distinct destination ports contacted; normal baseline is 3.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>duration</td><td>61.27</td><td>1.39</td><td>+0.0258</td><td>session duration is 61.3s versus a normal baseline of 1.4s</td></tr>
+<tr><td>count</td><td>4</td><td>9</td><td>+0.0135</td><td>count is 4 connections in the observation window; normal baseline is 9</td></tr>
+<tr><td>dst_host_count</td><td>107</td><td>64</td><td>+0.0094</td><td>dst_host_count is 107 connections in the observation window; normal baseline is 64</td></tr>
+<tr><td>same_srv_rate</td><td>0.970</td><td>0.809</td><td>+0.0079</td><td>same_srv_rate is 0.97 compared with a normal baseline of 0.809</td></tr>
+<tr><td>unique_dst_ports</td><td>4</td><td>3</td><td>+0.0044</td><td>4 distinct destination ports contacted; normal baseline is 3</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1071</td><td>Application Layer Protocol</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.AE-02</td><td>Analysis is performed to understand event activity</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.7</td><td>Protection against malware</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(a)</td><td>Pseudonymisation and encryption</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.23</td><td>Malicious code</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Identify the beaconing host and inspect outbound destinations.</li>
+<li>Block the destination at the proxy or firewall and capture a memory image.</li>
+<li>Hunt for additional hosts exhibiting the same periodic pattern.</li>
+</ul></div>
+<div class='alert Critical'><h3>IDS-00017 - Critical - exfiltration</h3><p>Data exfiltration. Anomaly score <strong>0.5124</strong> (threshold 0.5386); classifier confidence 100%; fired by classifier.</p><p><strong>Explanation:</strong> Primary drivers: dst_bytes is 2,248,457 bytes (1312.1x the normal baseline of 1,714 bytes); protocol_type is &#x27;udp&#x27; while typical traffic uses &#x27;tcp&#x27;; session duration is 16.9s versus a normal baseline of 1.4s; payload entropy is 6.29 versus a normal baseline of 4.19; serror_rate is 0.07 compared with a normal baseline of 0.017.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>dst_bytes</td><td>2,248,457</td><td>1,714</td><td>+0.0302</td><td>dst_bytes is 2,248,457 bytes (1312.1x the normal baseline of 1,714 bytes)</td></tr>
+<tr><td>protocol_type</td><td>udp</td><td>tcp</td><td>+0.0296</td><td>protocol_type is &#x27;udp&#x27; while typical traffic uses &#x27;tcp&#x27;</td></tr>
+<tr><td>duration</td><td>16.95</td><td>1.39</td><td>+0.0249</td><td>session duration is 16.9s versus a normal baseline of 1.4s</td></tr>
+<tr><td>payload_entropy</td><td>6.29</td><td>4.19</td><td>+0.0225</td><td>payload entropy is 6.29 versus a normal baseline of 4.19</td></tr>
+<tr><td>serror_rate</td><td>0.071</td><td>0.017</td><td>+0.0101</td><td>serror_rate is 0.07 compared with a normal baseline of 0.017</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1041</td><td>Exfiltration Over C2 Channel</td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1048</td><td>Exfiltration Over Alternative Protocol</td></tr>
+<tr><td>NIST CSF 2.0</td><td>PR.DS-02</td><td>Data-in-transit protection</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.12</td><td>Data leakage prevention</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(a)</td><td>Security of processing</td></tr>
+<tr><td>GDPR</td><td>Art. 33</td><td>Notification of a personal data breach to the supervisory authority</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>HIPAA Security Rule</td><td>164.312(e)(1)</td><td>Transmission security</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.4</td><td>Unauthorised copying or transmission of data</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.7</td><td>Unauthorised copying or transmission of critical infrastructure data</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.7</td><td>Protection against malware</td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1027</td><td>Obfuscated Files or Information</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Contain the source host and preserve outbound connection logs.</li>
+<li>Determine the data classes involved and involve the DPO and legal team.</li>
+<li>Assess breach-notification deadlines, including GDPR Article 33 (72 hours).</li>
+<li>Notify the incident commander and initiate the incident response plan.</li>
+</ul></div>
+<div class='alert High'><h3>IDS-00019 - High - dos</h3><p>Denial-of-service / SYN flood. Anomaly score <strong>0.6080</strong> (threshold 0.5386); classifier confidence 100%; fired by both.</p><p><strong>Explanation:</strong> Primary drivers: flag is &#x27;S0&#x27; while typical traffic uses &#x27;SF&#x27;; serror_rate is 0.88 compared with a normal baseline of 0.017; dst_host_serror_rate is 0.78 compared with a normal baseline of 0.017; srv_count is 639 connections in the observation window; normal baseline is 6; count is 374 connections in the observation window; normal baseline is 9.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>flag</td><td>S0</td><td>SF</td><td>+0.0529</td><td>flag is &#x27;S0&#x27; while typical traffic uses &#x27;SF&#x27;</td></tr>
+<tr><td>serror_rate</td><td>0.880</td><td>0.017</td><td>+0.0333</td><td>serror_rate is 0.88 compared with a normal baseline of 0.017</td></tr>
+<tr><td>dst_host_serror_rate</td><td>0.781</td><td>0.017</td><td>+0.0310</td><td>dst_host_serror_rate is 0.78 compared with a normal baseline of 0.017</td></tr>
+<tr><td>srv_count</td><td>639</td><td>6</td><td>+0.0220</td><td>srv_count is 639 connections in the observation window; normal baseline is 6</td></tr>
+<tr><td>count</td><td>374</td><td>9</td><td>+0.0216</td><td>count is 374 connections in the observation window; normal baseline is 9</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1498</td><td>Network Denial of Service</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>RS.MA-02</td><td>Alerts are triaged</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(b)</td><td>Availability and resilience of processing systems</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.5</td><td>Interference with information system or data</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Confirm the source IP and rule out a legitimate traffic spike.</li>
+<li>Apply upstream rate limiting and SYN-flood protection.</li>
+<li>Preserve flow and firewall logs for the incident timeline.</li>
+<li>Escalate to incident response if service availability is degraded.</li>
+</ul></div>
+<div class='alert Medium'><h3>IDS-00025 - Medium - probe</h3><p>Reconnaissance / port scanning. Anomaly score <strong>0.6080</strong> (threshold 0.5386); classifier confidence 100%; fired by both.</p><p><strong>Explanation:</strong> Primary drivers: flag is &#x27;REJ&#x27; while typical traffic uses &#x27;SF&#x27;; diff_srv_rate is 0.62 compared with a normal baseline of 0.079; dst_host_diff_srv_rate is 0.91 compared with a normal baseline of 0.088; same_srv_rate is 0.15 compared with a normal baseline of 0.809; dst_host_same_srv_rate is 0.13 compared with a normal baseline of 0.792.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>flag</td><td>REJ</td><td>SF</td><td>+0.0660</td><td>flag is &#x27;REJ&#x27; while typical traffic uses &#x27;SF&#x27;</td></tr>
+<tr><td>diff_srv_rate</td><td>0.623</td><td>0.079</td><td>+0.0324</td><td>diff_srv_rate is 0.62 compared with a normal baseline of 0.079</td></tr>
+<tr><td>dst_host_diff_srv_rate</td><td>0.910</td><td>0.088</td><td>+0.0243</td><td>dst_host_diff_srv_rate is 0.91 compared with a normal baseline of 0.088</td></tr>
+<tr><td>same_srv_rate</td><td>0.154</td><td>0.809</td><td>+0.0209</td><td>same_srv_rate is 0.15 compared with a normal baseline of 0.809</td></tr>
+<tr><td>dst_host_same_srv_rate</td><td>0.135</td><td>0.792</td><td>+0.0188</td><td>dst_host_same_srv_rate is 0.13 compared with a normal baseline of 0.792</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1046</td><td>Network Service Discovery</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.AE-02</td><td>Analysis is performed to understand event activity</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(a)</td><td>Pseudonymisation and encryption</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.3</td><td>Unauthorised access to information system or data</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Correlate the scan source with authorised vulnerability scanners and asset inventory.</li>
+<li>Review exposed services and tighten perimeter rules if exposure is unnecessary.</li>
+<li>Monitor the source for follow-on intrusion attempts.</li>
+</ul></div>
+<div class='alert High'><h3>IDS-00030 - High - c2_beacon</h3><p>Command-and-control beaconing. Anomaly score <strong>0.4434</strong> (threshold 0.5386); classifier confidence 100%; fired by classifier.</p><p><strong>Explanation:</strong> Primary drivers: session duration is 60.9s versus a normal baseline of 1.4s; count is 3 connections in the observation window; normal baseline is 9; same_srv_rate is 0.97 compared with a normal baseline of 0.809; dst_host_same_srv_rate is 0.95 compared with a normal baseline of 0.792; srv_count is 2 connections in the observation window; normal baseline is 6.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>duration</td><td>60.92</td><td>1.39</td><td>+0.0261</td><td>session duration is 60.9s versus a normal baseline of 1.4s</td></tr>
+<tr><td>count</td><td>3</td><td>9</td><td>+0.0133</td><td>count is 3 connections in the observation window; normal baseline is 9</td></tr>
+<tr><td>same_srv_rate</td><td>0.967</td><td>0.809</td><td>+0.0071</td><td>same_srv_rate is 0.97 compared with a normal baseline of 0.809</td></tr>
+<tr><td>dst_host_same_srv_rate</td><td>0.953</td><td>0.792</td><td>+0.0053</td><td>dst_host_same_srv_rate is 0.95 compared with a normal baseline of 0.792</td></tr>
+<tr><td>srv_count</td><td>2</td><td>6</td><td>+0.0045</td><td>srv_count is 2 connections in the observation window; normal baseline is 6</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1071</td><td>Application Layer Protocol</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.AE-02</td><td>Analysis is performed to understand event activity</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.7</td><td>Protection against malware</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(a)</td><td>Pseudonymisation and encryption</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.23</td><td>Malicious code</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Identify the beaconing host and inspect outbound destinations.</li>
+<li>Block the destination at the proxy or firewall and capture a memory image.</li>
+<li>Hunt for additional hosts exhibiting the same periodic pattern.</li>
+</ul></div>
+<div class='alert Medium'><h3>IDS-00035 - Medium - probe</h3><p>Reconnaissance / port scanning. Anomaly score <strong>0.5781</strong> (threshold 0.5386); classifier confidence 100%; fired by both.</p><p><strong>Explanation:</strong> Primary drivers: flag is &#x27;REJ&#x27; while typical traffic uses &#x27;SF&#x27;; dst_host_diff_srv_rate is 0.86 compared with a normal baseline of 0.088; diff_srv_rate is 0.98 compared with a normal baseline of 0.079; same_srv_rate is 0.05 compared with a normal baseline of 0.809; dst_host_same_srv_rate is 0.12 compared with a normal baseline of 0.792.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>flag</td><td>REJ</td><td>SF</td><td>+0.0711</td><td>flag is &#x27;REJ&#x27; while typical traffic uses &#x27;SF&#x27;</td></tr>
+<tr><td>dst_host_diff_srv_rate</td><td>0.857</td><td>0.088</td><td>+0.0295</td><td>dst_host_diff_srv_rate is 0.86 compared with a normal baseline of 0.088</td></tr>
+<tr><td>diff_srv_rate</td><td>0.978</td><td>0.079</td><td>+0.0249</td><td>diff_srv_rate is 0.98 compared with a normal baseline of 0.079</td></tr>
+<tr><td>same_srv_rate</td><td>0.049</td><td>0.809</td><td>+0.0207</td><td>same_srv_rate is 0.05 compared with a normal baseline of 0.809</td></tr>
+<tr><td>dst_host_same_srv_rate</td><td>0.119</td><td>0.792</td><td>+0.0137</td><td>dst_host_same_srv_rate is 0.12 compared with a normal baseline of 0.792</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1046</td><td>Network Service Discovery</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.AE-02</td><td>Analysis is performed to understand event activity</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(a)</td><td>Pseudonymisation and encryption</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.3</td><td>Unauthorised access to information system or data</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Correlate the scan source with authorised vulnerability scanners and asset inventory.</li>
+<li>Review exposed services and tighten perimeter rules if exposure is unnecessary.</li>
+<li>Monitor the source for follow-on intrusion attempts.</li>
+</ul></div>
+<div class='alert High'><h3>IDS-00037 - High - r2l</h3><p>Remote-to-local brute force / unauthorised access. Anomaly score <strong>0.5310</strong> (threshold 0.5386); classifier confidence 100%; fired by classifier.</p><p><strong>Explanation:</strong> Primary drivers: 16 failed logins observed; normal baseline is 0; rerror_rate is 0.78 compared with a normal baseline of 0.014; session duration is 22.9s versus a normal baseline of 1.4s; service is &#x27;ftp&#x27; while typical traffic uses &#x27;http&#x27;; dst_bytes is 58 bytes (0.0x the normal baseline of 1,714 bytes).</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>failed_logins</td><td>16</td><td>0</td><td>+0.0421</td><td>16 failed logins observed; normal baseline is 0</td></tr>
+<tr><td>rerror_rate</td><td>0.784</td><td>0.014</td><td>+0.0404</td><td>rerror_rate is 0.78 compared with a normal baseline of 0.014</td></tr>
+<tr><td>duration</td><td>22.88</td><td>1.39</td><td>+0.0302</td><td>session duration is 22.9s versus a normal baseline of 1.4s</td></tr>
+<tr><td>service</td><td>ftp</td><td>http</td><td>+0.0156</td><td>service is &#x27;ftp&#x27; while typical traffic uses &#x27;http&#x27;</td></tr>
+<tr><td>dst_bytes</td><td>58</td><td>1,714</td><td>+0.0044</td><td>dst_bytes is 58 bytes (0.0x the normal baseline of 1,714 bytes)</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1110</td><td>Brute Force</td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1078</td><td>Valid Accounts</td></tr>
+<tr><td>NIST CSF 2.0</td><td>PR.AA-05</td><td>Identity proofing, authentication and authorisation</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.5</td><td>Secure authentication</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 8.3</td><td>Secure authentication for system and application access</td></tr>
+<tr><td>HIPAA Security Rule</td><td>164.312(a)(1)</td><td>Access control</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(b)</td><td>Confidentiality, integrity, availability and resilience</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.3</td><td>Unauthorised access to information system or data</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 8.3.1</td><td>Manage authentication credentials</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Check authentication logs for the affected account and source address.</li>
+<li>Enforce MFA and lock or reset suspected compromised accounts.</li>
+<li>Review all successful logins from the same source in the previous 24 hours.</li>
+</ul></div>
+<div class='alert High'><h3>IDS-00038 - High - dos</h3><p>Denial-of-service / SYN flood. Anomaly score <strong>0.6171</strong> (threshold 0.5386); classifier confidence 100%; fired by both.</p><p><strong>Explanation:</strong> Primary drivers: flag is &#x27;S0&#x27; while typical traffic uses &#x27;SF&#x27;; dst_host_serror_rate is 0.90 compared with a normal baseline of 0.017; serror_rate is 1.00 compared with a normal baseline of 0.017; srv_count is 689 connections in the observation window; normal baseline is 6; count is 622 connections in the observation window; normal baseline is 9.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>flag</td><td>S0</td><td>SF</td><td>+0.0497</td><td>flag is &#x27;S0&#x27; while typical traffic uses &#x27;SF&#x27;</td></tr>
+<tr><td>dst_host_serror_rate</td><td>0.899</td><td>0.017</td><td>+0.0375</td><td>dst_host_serror_rate is 0.90 compared with a normal baseline of 0.017</td></tr>
+<tr><td>serror_rate</td><td>0.998</td><td>0.017</td><td>+0.0223</td><td>serror_rate is 1.00 compared with a normal baseline of 0.017</td></tr>
+<tr><td>srv_count</td><td>689</td><td>6</td><td>+0.0196</td><td>srv_count is 689 connections in the observation window; normal baseline is 6</td></tr>
+<tr><td>count</td><td>622</td><td>9</td><td>+0.0167</td><td>count is 622 connections in the observation window; normal baseline is 9</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1498</td><td>Network Denial of Service</td></tr>
+<tr><td>NIST CSF 2.0</td><td>DE.CM-01</td><td>Networks and network activity are monitored</td></tr>
+<tr><td>NIST CSF 2.0</td><td>RS.MA-02</td><td>Alerts are triaged</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.16</td><td>Monitoring activities</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 10.6</td><td>Monitor all system and network activity</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(b)</td><td>Availability and resilience of processing systems</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.5</td><td>Interference with information system or data</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Confirm the source IP and rule out a legitimate traffic spike.</li>
+<li>Apply upstream rate limiting and SYN-flood protection.</li>
+<li>Preserve flow and firewall logs for the incident timeline.</li>
+<li>Escalate to incident response if service availability is degraded.</li>
+</ul></div>
+<div class='alert Critical'><h3>IDS-00044 - Critical - u2r</h3><p>User-to-root privilege escalation attempt. Anomaly score <strong>0.5063</strong> (threshold 0.5386); classifier confidence 97%; fired by classifier.</p><p><strong>Explanation:</strong> Primary drivers: service is &#x27;telnet&#x27; while typical traffic uses &#x27;http&#x27;; protocol_type is &#x27;udp&#x27; while typical traffic uses &#x27;tcp&#x27;; session duration is 3.8s versus a normal baseline of 1.4s; payload entropy is 6.79 versus a normal baseline of 4.19; srv_serror_rate is 0.09 compared with a normal baseline of 0.017.</p><table><tr><th>Feature</th><th>Observed</th><th>Normal</th><th>Contribution</th><th>Why it matters</th></tr>
+<tr><td>service</td><td>telnet</td><td>http</td><td>+0.0300</td><td>service is &#x27;telnet&#x27; while typical traffic uses &#x27;http&#x27;</td></tr>
+<tr><td>protocol_type</td><td>udp</td><td>tcp</td><td>+0.0285</td><td>protocol_type is &#x27;udp&#x27; while typical traffic uses &#x27;tcp&#x27;</td></tr>
+<tr><td>duration</td><td>3.85</td><td>1.39</td><td>+0.0150</td><td>session duration is 3.8s versus a normal baseline of 1.4s</td></tr>
+<tr><td>payload_entropy</td><td>6.79</td><td>4.19</td><td>+0.0141</td><td>payload entropy is 6.79 versus a normal baseline of 4.19</td></tr>
+<tr><td>srv_serror_rate</td><td>0.086</td><td>0.017</td><td>+0.0136</td><td>srv_serror_rate is 0.09 compared with a normal baseline of 0.017</td></tr>
+</table><p><strong>Law and compliance mapping</strong></p><table>
+<tr><th>Framework</th><th>Reference</th><th>Requirement</th></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1068</td><td>Exploitation for Privilege Escalation</td></tr>
+<tr><td>NIST CSF 2.0</td><td>PR.AA-05</td><td>Identity proofing, authentication and authorisation</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.2</td><td>Privileged access rights</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.18</td><td>Use of privileged utility programs</td></tr>
+<tr><td>PCI DSS v4.0</td><td>Req 7.2</td><td>Restrict access to system components by need to know</td></tr>
+<tr><td>HIPAA Security Rule</td><td>164.312(a)(2)(ii)</td><td>Automatic logoff and privilege management</td></tr>
+<tr><td>GDPR</td><td>Art. 32(1)(b)</td><td>Confidentiality, integrity, availability and resilience</td></tr>
+<tr><td>PECA 2016 (Pakistan)</td><td>s.5</td><td>Interference with information system or data</td></tr>
+<tr><td>ISO/IEC 27001:2022</td><td>A.8.7</td><td>Protection against malware</td></tr>
+<tr><td>MITRE ATT&amp;CK</td><td>T1027</td><td>Obfuscated Files or Information</td></tr>
+</table><p><strong>Recommended response</strong></p><ul>
+<li>Isolate the affected host and collect process, registry and memory evidence.</li>
+<li>Review privileged account activity and recent software installations.</li>
+<li>Escalate immediately to a senior incident responder.</li>
+</ul></div>
+<p class='sub'>Detailed sections are limited to 10 alerts; see alerts.json for all 200.</p>
+</div></body></html>

@@ -41,7 +41,8 @@ def _build_parser() -> argparse.ArgumentParser:
             "explainable ML alerts mapped to legal and compliance requirements."
         ),
     )
-    parser.add_argument("--version", action="version", version="ai-ids 1.0.0")
+    from . import __version__
+    parser.add_argument("--version", action="version", version=f"ai-ids {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     data_parser = subparsers.add_parser(
@@ -86,6 +87,39 @@ def _build_parser() -> argparse.ArgumentParser:
     demo_parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_DIR)
     demo_parser.add_argument("--max-alerts", type=int, default=50)
     demo_parser.set_defaults(func=cmd_demo)
+
+    local_parser = subparsers.add_parser(
+        "local", help="Start the interactive local dashboard and API server"
+    )
+    local_parser.add_argument("--host", default="127.0.0.1")
+    local_parser.add_argument("--port", type=int, default=8765)
+    local_parser.add_argument("--open", action="store_true")
+    local_parser.set_defaults(func=cmd_local)
+
+    analyze_parser = subparsers.add_parser(
+        "analyze", help="Analyse sample, real or live traffic with a saved model"
+    )
+    analyze_parser.add_argument(
+        "--source", choices=["sample", "real", "live"], default="sample"
+    )
+    analyze_parser.add_argument("--max-alerts", type=int, default=200)
+    analyze_parser.set_defaults(func=cmd_analyze)
+
+    report_parser = subparsers.add_parser(
+        "report", help="Generate a one-click report bundle for a source"
+    )
+    report_parser.add_argument(
+        "--source", choices=["sample", "real", "live"], default="sample"
+    )
+    report_parser.set_defaults(func=cmd_report)
+
+    sniff_parser = subparsers.add_parser(
+        "sniff", help="Capture local traffic to data/live_traffic.csv until Ctrl+C"
+    )
+    sniff_parser.add_argument("--interface", default=None)
+    sniff_parser.add_argument("--filter", default="")
+    sniff_parser.add_argument("--max-packets", type=int, default=0)
+    sniff_parser.set_defaults(func=cmd_sniff)
 
     return parser
 
@@ -270,6 +304,42 @@ def cmd_demo(args: argparse.Namespace) -> None:
             indent=2,
         )
     )
+
+
+def cmd_local(args: argparse.Namespace) -> None:
+    from .local_server import main as local_main
+    local_main(["--host", args.host, "--port", str(args.port)] + (["--open"] if args.open else []))
+
+
+def cmd_analyze(args: argparse.Namespace) -> None:
+    from .local_analysis import analyze_source
+    print(json.dumps(analyze_source(args.source, max_alerts=args.max_alerts), indent=2))
+
+
+def cmd_report(args: argparse.Namespace) -> None:
+    from .local_analysis import generate_report_bundle
+    print(json.dumps(generate_report_bundle(args.source), indent=2))
+
+
+def cmd_sniff(args: argparse.Namespace) -> None:
+    import time
+    from .sniffer import LiveSniffer
+    sniffer = LiveSniffer(
+        interface=args.interface,
+        bpf_filter=args.filter,
+        max_packets=args.max_packets,
+    )
+    status = sniffer.start()
+    print(json.dumps(status, indent=2))
+    if not status["running"]:
+        raise SystemExit(1)
+    try:
+        while sniffer.status()["running"]:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        print(json.dumps(sniffer.stop(), indent=2))
 
 
 def main(argv: list[str] | None = None) -> int:

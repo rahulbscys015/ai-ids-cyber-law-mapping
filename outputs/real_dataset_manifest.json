@@ -1,0 +1,169 @@
+{
+  "dataset": "NSL-KDD (KDDTrain+ / KDDTest+)",
+  "sources": {
+    "KDDTrain+.csv": {
+      "url": "https://raw.githubusercontent.com/kkmk11/NETWORK-INTRUSION-DETECTION-SYSTEM/main/KDDTrain%2B.csv",
+      "sha256": "44e12a6362806809fd33a7cfc486696379f5719c569dc929485a1fa68eae10e2",
+      "bytes": 19235397
+    },
+    "KDDTest+.csv": {
+      "url": "https://raw.githubusercontent.com/kkmk11/NETWORK-INTRUSION-DETECTION-SYSTEM/main/KDDTest%2B.csv",
+      "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "bytes": 3441513
+    }
+  },
+  "source_rows": {
+    "train": 125973,
+    "test": 22544
+  },
+  "prepared_rows": {
+    "train": 20000,
+    "test": 8000,
+    "combined": 28000
+  },
+  "seed": 42,
+  "columns": [
+    "duration",
+    "src_bytes",
+    "dst_bytes",
+    "count",
+    "srv_count",
+    "serror_rate",
+    "srv_serror_rate",
+    "rerror_rate",
+    "same_srv_rate",
+    "diff_srv_rate",
+    "dst_host_count",
+    "dst_host_srv_count",
+    "dst_host_same_srv_rate",
+    "dst_host_diff_srv_rate",
+    "dst_host_serror_rate",
+    "failed_logins",
+    "unique_dst_ports",
+    "payload_entropy",
+    "protocol_type",
+    "service",
+    "flag",
+    "label",
+    "attack_type"
+  ],
+  "attack_family_mapping": {
+    "dos": [
+      "apache2",
+      "back",
+      "land",
+      "mailbomb",
+      "neptune",
+      "pod",
+      "processtable",
+      "smurf",
+      "teardrop",
+      "udpstorm",
+      "worm"
+    ],
+    "probe": [
+      "ipsweep",
+      "mscan",
+      "nmap",
+      "portsweep",
+      "saint",
+      "satan"
+    ],
+    "r2l": [
+      "ftp_write",
+      "guess_passwd",
+      "httptunnel",
+      "imap",
+      "multihop",
+      "named",
+      "phf",
+      "sendmail",
+      "snmpgetattack",
+      "snmpguess",
+      "spy",
+      "warezclient",
+      "warezmaster",
+      "xlock",
+      "xsnoop"
+    ],
+    "u2r": [
+      "buffer_overflow",
+      "loadmodule",
+      "perl",
+      "ps",
+      "rootkit",
+      "sqlattack",
+      "xterm"
+    ]
+  },
+  "sampling": {
+    "train": {
+      "normal": {
+        "rows": 4000,
+        "available_source_rows": 67343,
+        "sampled_with_replacement": false
+      },
+      "dos": {
+        "rows": 4000,
+        "available_source_rows": 45927,
+        "sampled_with_replacement": false
+      },
+      "probe": {
+        "rows": 4000,
+        "available_source_rows": 11656,
+        "sampled_with_replacement": false
+      },
+      "r2l": {
+        "rows": 4000,
+        "available_source_rows": 995,
+        "sampled_with_replacement": true
+      },
+      "u2r": {
+        "rows": 4000,
+        "available_source_rows": 52,
+        "sampled_with_replacement": true
+      }
+    },
+    "test": {
+      "normal": {
+        "rows": 1600,
+        "available_source_rows": 9711,
+        "sampled_with_replacement": false
+      },
+      "dos": {
+        "rows": 1600,
+        "available_source_rows": 7460,
+        "sampled_with_replacement": false
+      },
+      "probe": {
+        "rows": 1600,
+        "available_source_rows": 2421,
+        "sampled_with_replacement": false
+      },
+      "r2l": {
+        "rows": 1600,
+        "available_source_rows": 2885,
+        "sampled_with_replacement": false
+      },
+      "u2r": {
+        "rows": 1600,
+        "available_source_rows": 67,
+        "sampled_with_replacement": true
+      }
+    }
+  },
+  "estimations": {
+    "unique_dst_ports": "round(1 + dst_host_srv_diff_host_rate * srv_count), clip 1..1000",
+    "payload_entropy": "deterministic service SHA-256 offset + source/destination byte share, clip 0..8"
+  },
+  "absent_attack_types": [
+    "c2_beacon",
+    "exfiltration"
+  ],
+  "outputs": {
+    "prepared_train": "data\\raw\\nsl_kdd\\prepared_train.csv",
+    "prepared_test": "data\\raw\\nsl_kdd\\prepared_test.csv",
+    "combined": "data\\real_traffic.csv",
+    "documentation": "docs\\DATASET_REAL.md"
+  }
+}

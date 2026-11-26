@@ -1,0 +1,11 @@
+{
+  "source": "sample",
+  "label": "sample preview (no capture yet)",
+  "flows": 2900,
+  "flagged": 920,
+  "protocols": {
+    "TCP": 2230,
+    "UDP": 549,
+    "ICMP": 121
+  }
+}

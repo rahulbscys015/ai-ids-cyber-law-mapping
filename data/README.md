@@ -47,3 +47,28 @@
 Replace the CSV passed to `--input` with your own export containing all 21 feature columns. `label` and `attack_type` are required for `train` and `evaluate`; they are optional for `detect` (if `label` is absent, the whole input is used as the explanation baseline).
 
 Unseen categorical values are handled by `OneHotEncoder(handle_unknown="ignore")`. Numeric columns must be present and parseable as numbers.
+
+## Additional source files (v1.1)
+
+| File | Purpose |
+| --- | --- |
+| `raw/nsl_kdd/KDDTrain+.csv`, `KDDTest+.csv` | Unmodified public NSL-KDD source files |
+| `raw/nsl_kdd/prepared_train.csv`, `prepared_test.csv` | Mapped 21-feature subsets used for real training/evaluation |
+| `real_traffic.csv` | 28,000-row combination of the prepared real subsets |
+| `live_traffic.csv` | Created by a local capture; contains live flows when sniffing has run |
+
+`real_traffic.csv` keeps the exact model schema: 21 feature columns plus
+`label` and `attack_type`. See [docs/DATASET_REAL.md](../docs/DATASET_REAL.md)
+for provenance and estimated features.
+
+`live_traffic.csv` adds Wireshark-style metadata for analysis:
+
+| Column | Meaning |
+| --- | --- |
+| `timestamp` | UTC time of the first packet in the flow |
+| `src_ip`, `dst_ip`, `src_port`, `dst_port` | Observed endpoints |
+| `protocol` | Captured protocol label (`tcp`, `udp`, `icmp`, `arp`) |
+| `packet_count`, `blocked`, `matched_rules`, `info` | Aggregation and rule context |
+
+`service` and `flag` remain the categorical model features rather than being
+duplicated as extra columns.

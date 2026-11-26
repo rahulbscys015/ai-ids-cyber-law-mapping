@@ -1,6 +1,6 @@
 # AI-Based Intrusion Detection - Alert Report
 
-**Generated:** 2026-11-26T01:08:06+00:00  
+**Generated:** 2026-11-26T02:05:41+00:00  
 **Disclaimer:** Indicative technical mapping for security triage only. It is not legal advice and does not determine liability or reporting obligations. Statutory references, especially national cybercrime law, must be confirmed with qualified legal counsel and the current version of the cited instrument.
 
 ## Summary
