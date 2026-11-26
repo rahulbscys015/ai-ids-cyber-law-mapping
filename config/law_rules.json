@@ -1,0 +1,154 @@
+{
+  "disclaimer": "Indicative technical mapping for security triage only. It is not legal advice and does not determine liability or reporting obligations. Statutory references, especially national cybercrime law, must be confirmed with qualified legal counsel and the current version of the cited instrument.",
+  "categories": {
+    "dos": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1498", "title": "Network Denial of Service", "rationale": "High-volume connection attempts with elevated SYN error rates match a network DoS pattern."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.CM-01", "title": "Networks and network activity are monitored", "rationale": "Continuous network monitoring should make availability-impacting traffic visible."},
+        {"framework": "NIST CSF 2.0", "reference": "RS.MA-02", "title": "Alerts are triaged", "rationale": "The alert requires analyst triage and prioritisation."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.16", "title": "Monitoring activities", "rationale": "Monitoring control detects events that threaten service availability."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 10.6", "title": "Monitor all system and network activity", "rationale": "Security alerts must be reviewed and acted upon in cardholder environments."},
+        {"framework": "GDPR", "reference": "Art. 32(1)(b)", "title": "Availability and resilience of processing systems", "rationale": "A DoS threatens the availability of systems processing personal data."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.5", "title": "Interference with information system or data", "rationale": "Denial-of-service conduct may constitute interference with an information system."}
+      ],
+      "response_actions": [
+        "Confirm the source IP and rule out a legitimate traffic spike.",
+        "Apply upstream rate limiting and SYN-flood protection.",
+        "Preserve flow and firewall logs for the incident timeline.",
+        "Escalate to incident response if service availability is degraded."
+      ]
+    },
+    "probe": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1046", "title": "Network Service Discovery", "rationale": "Many distinct destination ports in a short window indicate service scanning."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.CM-01", "title": "Networks and network activity are monitored", "rationale": "Reconnaissance traffic should be detected by network monitoring."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.AE-02", "title": "Analysis is performed to understand event activity", "rationale": "Scan patterns must be analysed to distinguish hostile reconnaissance from inventory tools."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.16", "title": "Monitoring activities", "rationale": "Monitoring provides detection of unauthorised reconnaissance."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 10.6", "title": "Monitor all system and network activity", "rationale": "Suspicious scanning alerts require review."},
+        {"framework": "GDPR", "reference": "Art. 32(1)(a)", "title": "Pseudonymisation and encryption", "rationale": "Reconnaissance may target personal-data stores; technical controls should reduce exposure."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.3", "title": "Unauthorised access to information system or data", "rationale": "Scanning can be preparatory to unauthorised access; assess intent and follow-on activity."}
+      ],
+      "response_actions": [
+        "Correlate the scan source with authorised vulnerability scanners and asset inventory.",
+        "Review exposed services and tighten perimeter rules if exposure is unnecessary.",
+        "Monitor the source for follow-on intrusion attempts."
+      ]
+    },
+    "r2l": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1110", "title": "Brute Force", "rationale": "Repeated failed logins against remote access services indicate credential guessing."},
+        {"framework": "MITRE ATT&CK", "reference": "T1078", "title": "Valid Accounts", "rationale": "Successful authentication after guessing may involve compromised credentials."},
+        {"framework": "NIST CSF 2.0", "reference": "PR.AA-05", "title": "Identity proofing, authentication and authorisation", "rationale": "Authentication controls should resist credential attacks."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.5", "title": "Secure authentication", "rationale": "A secure authentication control set should detect and prevent brute force."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 8.3", "title": "Secure authentication for system and application access", "rationale": "Cardholder data environments require strong access authentication."},
+        {"framework": "HIPAA Security Rule", "reference": "164.312(a)(1)", "title": "Access control", "rationale": "Unauthorised access attempts against ePHI systems must be controlled and logged."},
+        {"framework": "GDPR", "reference": "Art. 32(1)(b)", "title": "Confidentiality, integrity, availability and resilience", "rationale": "Credential compromise threatens confidentiality of personal data."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.3", "title": "Unauthorised access to information system or data", "rationale": "Unauthorised login attempts may fall within the unauthorised access offence."}
+      ],
+      "response_actions": [
+        "Check authentication logs for the affected account and source address.",
+        "Enforce MFA and lock or reset suspected compromised accounts.",
+        "Review all successful logins from the same source in the previous 24 hours."
+      ]
+    },
+    "u2r": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1068", "title": "Exploitation for Privilege Escalation", "rationale": "High-entropy payloads against administrative services can indicate local privilege escalation."},
+        {"framework": "NIST CSF 2.0", "reference": "PR.AA-05", "title": "Identity proofing, authentication and authorisation", "rationale": "Authorisation controls should limit privileged access."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.2", "title": "Privileged access rights", "rationale": "Privileged rights must be allocated and monitored restrictively."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.18", "title": "Use of privileged utility programs", "rationale": "Privileged utilities should be controlled and their use monitored."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 7.2", "title": "Restrict access to system components by need to know", "rationale": "Privilege escalation undermines least-privilege requirements."},
+        {"framework": "HIPAA Security Rule", "reference": "164.312(a)(2)(ii)", "title": "Automatic logoff and privilege management", "rationale": "Elevated access to ePHI systems requires additional safeguards."},
+        {"framework": "GDPR", "reference": "Art. 32(1)(b)", "title": "Confidentiality, integrity, availability and resilience", "rationale": "Privilege escalation threatens the confidentiality and integrity of personal data."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.5", "title": "Interference with information system or data", "rationale": "Unauthorised privilege changes may constitute interference with a system."}
+      ],
+      "response_actions": [
+        "Isolate the affected host and collect process, registry and memory evidence.",
+        "Review privileged account activity and recent software installations.",
+        "Escalate immediately to a senior incident responder."
+      ]
+    },
+    "c2_beacon": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1071", "title": "Application Layer Protocol", "rationale": "Regular, small HTTP/S sessions at fixed intervals are characteristic of beaconing."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.CM-01", "title": "Networks and network activity are monitored", "rationale": "Outbound beaconing is detectable through continuous egress monitoring."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.AE-02", "title": "Analysis is performed to understand event activity", "rationale": "Periodicity analysis is required to distinguish beacons from normal polling."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.16", "title": "Monitoring activities", "rationale": "Monitoring should detect malicious outbound communication."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.7", "title": "Protection against malware", "rationale": "Beaconing commonly indicates malware infection."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 10.6", "title": "Monitor all system and network activity", "rationale": "Alert review is required in cardholder data environments."},
+        {"framework": "GDPR", "reference": "Art. 32(1)(a)", "title": "Pseudonymisation and encryption", "rationale": "A compromised endpoint may expose personal data to remote actors."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.23", "title": "Malicious code", "rationale": "Malware enabling remote control may engage malicious-code provisions."}
+      ],
+      "response_actions": [
+        "Identify the beaconing host and inspect outbound destinations.",
+        "Block the destination at the proxy or firewall and capture a memory image.",
+        "Hunt for additional hosts exhibiting the same periodic pattern."
+      ]
+    },
+    "exfiltration": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1041", "title": "Exfiltration Over C2 Channel", "rationale": "Very large outbound transfers with little inbound traffic indicate data exfiltration."},
+        {"framework": "MITRE ATT&CK", "reference": "T1048", "title": "Exfiltration Over Alternative Protocol", "rationale": "High-entropy outbound transfers over common protocols may bypass inspection."},
+        {"framework": "NIST CSF 2.0", "reference": "PR.DS-02", "title": "Data-in-transit protection", "rationale": "Controls should protect data leaving the organisation."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.CM-01", "title": "Networks and network activity are monitored", "rationale": "Egress monitoring is needed to detect large abnormal transfers."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.12", "title": "Data leakage prevention", "rationale": "DLP controls should prevent unauthorised outbound data transfer."},
+        {"framework": "GDPR", "reference": "Art. 32(1)(a)", "title": "Security of processing", "rationale": "Uncontrolled outbound data transfer threatens personal-data confidentiality."},
+        {"framework": "GDPR", "reference": "Art. 33", "title": "Notification of a personal data breach to the supervisory authority", "rationale": "A confirmed personal-data breach generally requires notification within 72 hours."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 10.6", "title": "Monitor all system and network activity", "rationale": "Large outbound transfers involving cardholder data require review."},
+        {"framework": "HIPAA Security Rule", "reference": "164.312(e)(1)", "title": "Transmission security", "rationale": "ePHI transmitted outside the organisation requires transmission safeguards."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.4", "title": "Unauthorised copying or transmission of data", "rationale": "Unauthorised transfer of data may engage this offence."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.7", "title": "Unauthorised copying or transmission of critical infrastructure data", "rationale": "Apply only where the affected system is designated critical infrastructure."}
+      ],
+      "response_actions": [
+        "Contain the source host and preserve outbound connection logs.",
+        "Determine the data classes involved and involve the DPO and legal team.",
+        "Assess breach-notification deadlines, including GDPR Article 33 (72 hours).",
+        "Notify the incident commander and initiate the incident response plan."
+      ]
+    },
+    "unknown": {
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "Unclassified", "title": "Behaviour requires analyst classification", "rationale": "The anomaly does not map confidently to a known attack category."},
+        {"framework": "NIST CSF 2.0", "reference": "DE.AE-02", "title": "Analysis is performed to understand event activity", "rationale": "Unclassified anomalies must be analysed before closure."},
+        {"framework": "NIST CSF 2.0", "reference": "RS.MA-02", "title": "Alerts are triaged", "rationale": "The alert requires manual triage."},
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.16", "title": "Monitoring activities", "rationale": "Monitoring outputs should be reviewed and investigated."},
+        {"framework": "GDPR", "reference": "Art. 32", "title": "Security of processing", "rationale": "Unexplained anomalies may indicate a risk to personal data."},
+        {"framework": "PECA 2016 (Pakistan)", "reference": "s.5", "title": "Interference with information system or data", "rationale": "Potentially relevant if unauthorised interference is confirmed."}
+      ],
+      "response_actions": [
+        "Triage the alert manually and enrich source and destination indicators.",
+        "Correlate with EDR and authentication telemetry before closing.",
+        "Feed confirmed false positives back into model retraining."
+      ]
+    }
+  },
+  "feature_triggers": [
+    {
+      "condition": {"feature": "failed_logins", "operator": ">=", "value": 5},
+      "mappings": [
+        {"framework": "NIST CSF 2.0", "reference": "PR.AA-05", "title": "Identity proofing, authentication and authorisation", "rationale": "Repeated authentication failures require stronger identity controls."},
+        {"framework": "PCI DSS v4.0", "reference": "Req 8.3.1", "title": "Manage authentication credentials", "rationale": "Credential-based attacks must be prevented and logged."}
+      ]
+    },
+    {
+      "condition": {"feature": "dst_bytes", "operator": ">=", "value": 1000000},
+      "mappings": [
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.12", "title": "Data leakage prevention", "rationale": "Large outbound volume warrants data-loss controls."},
+        {"framework": "GDPR", "reference": "Art. 33", "title": "Breach notification to the supervisory authority", "rationale": "If personal data is involved, the 72-hour clock may apply."}
+      ]
+    },
+    {
+      "condition": {"feature": "payload_entropy", "operator": ">=", "value": 6.0},
+      "mappings": [
+        {"framework": "ISO/IEC 27001:2022", "reference": "A.8.7", "title": "Protection against malware", "rationale": "High-entropy payloads may contain packed or obfuscated code."},
+        {"framework": "MITRE ATT&CK", "reference": "T1027", "title": "Obfuscated Files or Information", "rationale": "Entropy elevation is consistent with obfuscation or compression."}
+      ]
+    },
+    {
+      "condition": {"feature": "unique_dst_ports", "operator": ">=", "value": 100},
+      "mappings": [
+        {"framework": "MITRE ATT&CK", "reference": "T1046", "title": "Network Service Discovery", "rationale": "Contacting many ports suggests service discovery."}
+      ]
+    }
+  ]
+}

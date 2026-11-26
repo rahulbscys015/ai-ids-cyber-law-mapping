@@ -1,0 +1,57 @@
+{
+  "anomaly_threshold_quantile": 0.99,
+  "random_seed": 42,
+  "max_explanation_features": 5,
+  "classifier_confidence_threshold": 0.75,
+  "severity_rules": {
+    "category_severity": {
+      "normal": "Low",
+      "unknown": "Medium",
+      "probe": "Medium",
+      "dos": "High",
+      "r2l": "High",
+      "c2_beacon": "High",
+      "u2r": "Critical",
+      "exfiltration": "Critical"
+    },
+    "critical_score_multiplier": 1.6,
+    "high_score_multiplier": 1.3
+  },
+  "response_actions": {
+    "dos": [
+      "Verify whether the traffic spike is legitimate before blocking.",
+      "Apply upstream rate limiting and SYN-flood protection.",
+      "Preserve flow and firewall logs for the incident timeline."
+    ],
+    "probe": [
+      "Correlate scanning source with recent vulnerability scans and asset inventory.",
+      "Review exposed services and tighten perimeter rules where appropriate.",
+      "Monitor the source for follow-on intrusion attempts."
+    ],
+    "r2l": [
+      "Check authentication logs for the source account and source IP.",
+      "Enforce MFA and lock or reset compromised accounts.",
+      "Review successful logins from the same source in the last 24 hours."
+    ],
+    "u2r": [
+      "Isolate the affected host and collect process, registry and memory evidence.",
+      "Review privileged account activity and recent software installations.",
+      "Escalate to a senior incident responder immediately."
+    ],
+    "c2_beacon": [
+      "Identify the beaconing host and inspect outbound destinations.",
+      "Block the destination at the proxy/firewall and capture a memory image.",
+      "Hunt for additional hosts with the same periodic pattern."
+    ],
+    "exfiltration": [
+      "Contain the source host and preserve outbound connection logs.",
+      "Determine the data classes involved and involve the DPO/legal team.",
+      "Assess breach-notification deadlines (for example GDPR Article 33: 72 hours)."
+    ],
+    "unknown": [
+      "Triage the alert manually and enrich the source and destination IP addresses.",
+      "Correlate with EDR and authentication telemetry before closing.",
+      "Feed a confirmed false positive back into model retraining."
+    ]
+  }
+}
