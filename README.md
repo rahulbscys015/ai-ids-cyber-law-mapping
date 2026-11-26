@@ -7,7 +7,7 @@ evaluation, local live-traffic capture and a Wireshark-style SOC dashboard.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange.svg)](https://scikit-learn.org/)
-[![Tests](https://img.shields.io/badge/tests-55%20passed-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-57%20passed-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -67,7 +67,7 @@ See [docs/LOCAL_DASHBOARD.md](docs/LOCAL_DASHBOARD.md) for the full workflow.
 - One-click report bundles: JSON, Markdown, HTML, scored CSV, evaluation, block
   log, firewall commands, summary and ZIP.
 - Static graphs saved under `docs/graphs/` for sample, real and local modes.
-- 55 automated tests covering the original pipeline and the new local runtime.
+- 57 automated tests covering the original pipeline and the new local runtime.
 
 ## Architecture
 
@@ -176,7 +176,7 @@ Use `python -m ai_ids --help` for full help.
 | Control | Action |
 | --- | --- |
 | Sample / Real / Live local | Switch dataset, metrics, alerts and traffic view |
-| Interface / BPF filter / Seconds / Max packets | Configure bounded local capture, then Start sniffing; live rows refresh every 2 seconds |
+| Interface / BPF filter / Seconds / Max packets | Configure bounded local capture, then Start sniffing from Sample, Real or Live; the UI switches to Live local automatically and rows refresh every 2 seconds |
 | Stop | End capture, write CSV, analyse live traffic |
 | Analyse | Rescore the selected source |
 | Generate report / Download | Create and retrieve a timestamped ZIP bundle |
@@ -320,7 +320,7 @@ ai-ids-cyber-law-mapping/
 │   ├── alerting.py, explain.py, law_mapping.py
 │   ├── blocking.py, sniffer.py, local_analysis.py, local_server.py
 │   └── __main__.py
-├── tests/                          # 55 pytest tests
+├── tests/                          # 57 pytest tests
 ├── requirements.txt
 ├── pyproject.toml
 └── LICENSE
@@ -340,7 +340,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Expected result: `55 passed`.
+Expected result: `57 passed`.
 
 Tests cover data generation, model persistence, explanations, legal mapping,
 pipeline, CLI, block rules, flow aggregation, multi-source analysis and the

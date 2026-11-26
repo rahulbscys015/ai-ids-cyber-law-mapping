@@ -33,6 +33,7 @@
   let charts = [];
   let toastTimer = null;
   let interfaceLoaded = false;
+  let sourceRequest = 0;
 
   if (typeof Chart !== "undefined") {
     Chart.defaults.color = COLORS.muted;
@@ -448,10 +449,17 @@
     });
 
     const sniff = status.sniffing || {};
-    $("#sniff-start").disabled = !backend || !!sniff.running;
+    // Local controls stay clickable in static view so the user gets an
+    // actionable message instead of a silently disabled button. Capture can
+    // only start when the Python backend is connected.
+    $("#sniff-start").disabled = !!sniff.running;
     $("#sniff-stop").disabled = !backend || !sniff.running;
-    $("#analyze").disabled = !backend;
-    $("#report").disabled = !backend;
+    $("#analyze").disabled = false;
+    $("#report").disabled = false;
+    const needsBackend = backend ? "" : "Requires the local backend: double-click START_LOCAL_DASHBOARD.bat";
+    $("#sniff-start").title = needsBackend;
+    $("#analyze").title = needsBackend;
+    $("#report").title = needsBackend;
     document.querySelectorAll("#source-switch button").forEach((button) => {
       const available = status.sources && status.sources[button.dataset.source];
       button.disabled = !backend && !root.sources?.[button.dataset.source];
@@ -490,6 +498,10 @@
       backend = true;
       $("#app-status").innerHTML = '<span class="pulse"></span> Local backend connected';
       $("#control-hint").textContent = "Local mode active. Sniffing, filtering, analysis, blocking and one-click reports are available.";
+      // Enable controls before the slow interface enumeration completes. This
+      // avoids a window where the status says "connected" but Start is disabled.
+      renderMeta();
+      renderRules();
       await loadInterfaces();
       const report = status.latestReport;
       if (report && report.zip) {
@@ -510,25 +522,35 @@
       toast("Data for this source is not built yet", true);
       return;
     }
+    const token = ++sourceRequest;
     activeSource = source;
     document.querySelectorAll("#source-switch button").forEach((button) => {
       button.classList.toggle("active", button.dataset.source === source);
     });
     try {
+      let next;
       if (backend) {
         await post("/api/source", { source });
-        payload = await api(`/api/dashboard?source=${encodeURIComponent(source)}`);
+        next = await api(`/api/dashboard?source=${encodeURIComponent(source)}`);
       } else {
-        payload = root.sources[source];
+        next = root.sources[source];
       }
+      // A later source switch or capture stop wins. Never let a slow Real
+      // payload overwrite the Live view after Start sniffing.
+      if (token !== sourceRequest) return;
+      payload = next;
       renderAll();
       toast(`Switched to ${meta().sourceLabel || source}`);
-    } catch (error) { toast(error.message, true); }
+    } catch (error) { if (token === sourceRequest) toast(error.message, true); }
   }
 
   async function reloadPayload() {
     if (!backend) return;
-    payload = await api(`/api/dashboard?source=${encodeURIComponent(activeSource)}`);
+    const token = ++sourceRequest;
+    const source = activeSource;
+    const next = await api(`/api/dashboard?source=${encodeURIComponent(source)}`);
+    if (token !== sourceRequest || source !== activeSource) return;
+    payload = next;
     renderAll();
   }
 
@@ -559,15 +581,16 @@
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeDrawer(); });
 
     $("#sniff-start").addEventListener("click", async () => {
-      if (!backend) return toast("Start the local server first", true);
+      if (!backend) return toast("Start the local server first: double-click START_LOCAL_DASHBOARD.bat", true);
       try {
+        const from = activeSource;
         const result = await post("/api/sniff/start", {
           interface: $("#interface").value.trim(),
           filter: $("#capture-filter").value.trim(),
           maxPackets: parseInt($("#max-packets").value || "0", 10),
           duration: parseInt($("#capture-seconds").value || "0", 10)
         });
-        toast(result.error || "Sniffing started");
+        toast(result.error || (from === "live" ? "Sniffing started" : "Sniffing started · switching to Live local"));
         await refreshStatus();
         if (result.error) return;
         await selectSource("live");
@@ -606,7 +629,7 @@
     });
 
     $("#analyze").addEventListener("click", async () => {
-      if (!backend) return;
+      if (!backend) return toast("Start the local server first: double-click START_LOCAL_DASHBOARD.bat", true);
       try {
         const result = await post("/api/analyze", { source: activeSource });
         toast(`Analysed ${num(result.summary.total_flows)} flows from ${activeSource}`);
@@ -616,7 +639,7 @@
     });
 
     $("#report").addEventListener("click", async () => {
-      if (!backend) return;
+      if (!backend) return toast("Start the local server first: double-click START_LOCAL_DASHBOARD.bat", true);
       try {
         const result = await post("/api/report", { source: activeSource });
         $("#download-report").href = result.download;

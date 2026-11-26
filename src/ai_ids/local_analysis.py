@@ -158,14 +158,19 @@ def load_flows(source: str, apply_rules: bool = True) -> pd.DataFrame:
             frame[ATTACK_COLUMN] = "unknown"
     if apply_rules:
         rules = load_rules()
-        for index, row in frame.iterrows():
-            already = bool(row.get("blocked", False))
-            matched = str(row.get("matched_rules") or "")
-            values = row.to_dict()
-            blocked, ids = _evaluate(values, rules)
-            frame.at[index, "blocked"] = already or blocked
-            if ids:
-                frame.at[index, "matched_rules"] = ",".join(sorted(set(filter(None, [matched, *ids]))))
+        # With no rules the per-row Python loop is pure overhead. Large real
+        # datasets have 28,000 rows, so skipping it keeps source switching fast.
+        if rules:
+            for index, row in frame.iterrows():
+                already = bool(row.get("blocked", False))
+                matched = str(row.get("matched_rules") or "")
+                values = row.to_dict()
+                blocked, ids = _evaluate(values, rules)
+                frame.at[index, "blocked"] = already or blocked
+                if ids:
+                    frame.at[index, "matched_rules"] = ",".join(
+                        sorted(set(filter(None, [matched, *ids])))
+                    )
     return frame
 
 

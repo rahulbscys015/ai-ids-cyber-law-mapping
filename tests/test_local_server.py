@@ -95,6 +95,22 @@ def test_source_switch_and_traffic_filter(running_server):
     assert status == 200 and body["count"] == 1
 
 
+def test_payload_is_cached_until_rules_change(running_server):
+    server, rules = running_server
+    status, _ = request(server, "GET", "/api/dashboard?source=sample")
+    assert status == 200
+    status, _ = request(server, "GET", "/api/dashboard?source=sample")
+    assert status == 200
+    sample_calls = [source for source, _ in server.build_calls if source == "sample"]
+    assert len(sample_calls) == 1
+
+    rules.append(blocking.normalise_rule({"field": "protocol", "value": "tcp"}))
+    status, _ = request(server, "GET", "/api/dashboard?source=sample")
+    assert status == 200
+    sample_calls = [source for source, _ in server.build_calls if source == "sample"]
+    assert len(sample_calls) == 2
+
+
 def test_block_rule_endpoints(running_server):
     server, rules = running_server
     status, body = request(server, "POST", "/api/block/add", {

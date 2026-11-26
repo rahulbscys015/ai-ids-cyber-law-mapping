@@ -41,6 +41,7 @@ class LocalApp:
         self.sniffer = LiveSniffer(on_update=self._on_update, on_finish=self._on_finish)
         self.last_update: dict[str, Any] = {}
         self.last_analysis: dict[str, Any] | None = None
+        self._payload_cache: dict[str, tuple[Any, dict[str, Any]]] = {}
 
     def _on_update(self, status: dict[str, Any]) -> None:
         self.last_update = status
@@ -77,6 +78,22 @@ class LocalApp:
             "projectRoot": str(PROJECT_ROOT),
         }
 
+    @staticmethod
+    def _source_signature(source: str) -> Any:
+        """Fingerprint inputs that affect a generated non-live payload."""
+        config = SOURCE_CONFIG[source]
+        paths = [config["csv"], *config["alerts"], *config["evaluation"]]
+        paths.append(PROJECT_ROOT / "config" / "block_rules.json")
+        parts: list[Any] = []
+        for path in paths:
+            try:
+                stat = path.stat()
+                parts.append((str(path), stat.st_mtime_ns, stat.st_size))
+            except OSError:
+                parts.append((str(path), None, None))
+        parts.append(json.dumps(load_rules(), sort_keys=True))
+        return tuple(parts)
+
     def payload(self, source: str | None = None) -> dict[str, Any]:
         selected = source or self.active_source
         if selected == "live" and self.sniffer.aggregator.packets_seen:
@@ -84,7 +101,13 @@ class LocalApp:
                 selected,
                 frame_override=self.sniffer.aggregator.snapshot(),
             )
-        return build_payload(selected)
+        signature = self._source_signature(selected)
+        cached = self._payload_cache.get(selected)
+        if cached and cached[0] == signature:
+            return cached[1]
+        built = build_payload(selected)
+        self._payload_cache[selected] = (signature, built)
+        return built
 
     @staticmethod
     def clear_live_outputs() -> None:

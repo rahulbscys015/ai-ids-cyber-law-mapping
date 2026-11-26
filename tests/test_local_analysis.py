@@ -20,6 +20,15 @@ def test_load_flows_enriches_sample_metadata():
     assert frame.iloc[0]["protocol"].lower() in {"tcp", "udp", "icmp"}
 
 
+def test_load_flows_skips_rule_loop_without_rules(monkeypatch):
+    called = []
+    monkeypatch.setattr(la, "load_rules", lambda: [])
+    monkeypatch.setattr(la, "_evaluate", lambda *args, **kwargs: called.append(args) or (False, []))
+    frame = la.load_flows("sample", apply_rules=True)
+    assert not frame.empty
+    assert called == []
+
+
 def test_build_payload_for_sample():
     payload = la.build_payload("sample", traffic_limit=100)
     assert payload["meta"]["source"] == "sample"

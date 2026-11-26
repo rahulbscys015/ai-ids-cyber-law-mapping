@@ -74,9 +74,12 @@ matrix views.
 3. Optionally enter a BPF filter, for example `tcp port 443` or `udp port 53`.
 4. Set **Seconds** to the capture window (default `15`) and **Max packets** to
    `0` for no packet limit or a positive limit to stop earlier.
-5. Click **Start sniffing**. The traffic table, KPIs and charts refresh from
-   the in-memory capture every two seconds while sniffing is active, so rows
-   appear before the capture is stopped.
+5. Click **Start sniffing**. This works from Sample, Real or Live local; the
+   dashboard switches to **Live local** automatically before showing results.
+   The traffic table, KPIs and charts refresh from the in-memory capture every
+   two seconds while sniffing is active, so rows appear before the capture is
+   stopped. Local controls remain clickable in static view and explain that the
+   Python backend must be started first.
 6. Click **Stop**, or let the seconds/packet limit end the run automatically.
    The final snapshot is written to `data/live_traffic.csv`, scored with the
    saved model, and reflected in the dashboard and one-click report.
