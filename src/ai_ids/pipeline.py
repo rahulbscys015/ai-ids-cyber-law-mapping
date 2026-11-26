@@ -41,11 +41,19 @@ def run_detection(
     settings: Settings | None = None,
     law_engine: LawMappingEngine | None = None,
     max_alerts: int | None = None,
+    relative_top: int | None = None,
+    relative_quantile: float | None = None,
+    threshold_override: float | None = None,
 ) -> DetectionResult:
     """Detect, explain and map anomalies in *dataset*."""
     settings = settings or Settings.load()
     law_engine = law_engine or LawMappingEngine()
-    prediction = model.predict(dataset)
+    prediction = model.predict(
+        dataset,
+        threshold_override=threshold_override,
+        relative_top=relative_top,
+        relative_quantile=relative_quantile,
+    )
 
     scored = dataset.copy()
     records = prediction.as_records()
@@ -114,7 +122,7 @@ def run_detection(
                 timestamp=generated_at,
                 row_index=int(index),
                 anomaly_score=round(float(prediction.anomaly_scores[index]), 4),
-                threshold=round(float(model.threshold), 4),
+                threshold=round(float(prediction.threshold), 4),
                 severity=str(prediction.severities[index]),
                 detection_source=str(prediction.detection_sources[index]),
                 attack_type=attack,
@@ -139,7 +147,12 @@ def run_detection(
         "total_flows": int(len(dataset)),
         "flagged_flows": int(len(flagged)),
         "anomaly_rate": round(float(len(flagged) / max(len(dataset), 1)), 4),
-        "threshold": round(float(model.threshold), 4),
+        "threshold": round(float(prediction.threshold), 4),
+        "triage_mode": (
+            "relative_live"
+            if (relative_top or relative_quantile or threshold_override is not None)
+            else "calibrated"
+        ),
         "severity_counts": dict(sorted(severities.items())),
         "category_counts": dict(sorted(categories.items())),
         "framework_counts": dict(sorted(all_framework_counts.items())),

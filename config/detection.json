@@ -3,6 +3,9 @@
   "random_seed": 42,
   "max_explanation_features": 5,
   "classifier_confidence_threshold": 0.75,
+  "live_triage_enabled": true,
+  "live_triage_top_n": 10,
+  "live_triage_percent": 0.02,
   "severity_rules": {
     "category_severity": {
       "normal": "Low",

@@ -18,6 +18,9 @@ class Settings:
     random_seed: int = 42
     max_explanation_features: int = 5
     classifier_confidence_threshold: float = 0.75
+    live_triage_enabled: bool = True
+    live_triage_top_n: int = 10
+    live_triage_percent: float = 0.02
     severity_rules: dict[str, Any] = field(default_factory=dict)
     response_actions: dict[str, list[str]] = field(default_factory=dict)
 
@@ -34,6 +37,9 @@ class Settings:
             classifier_confidence_threshold=float(
                 data.get("classifier_confidence_threshold", 0.75)
             ),
+            live_triage_enabled=bool(data.get("live_triage_enabled", True)),
+            live_triage_top_n=int(data.get("live_triage_top_n", 10)),
+            live_triage_percent=float(data.get("live_triage_percent", 0.02)),
             severity_rules=dict(data.get("severity_rules", {})),
             response_actions={
                 str(k): list(v) for k, v in data.get("response_actions", {}).items()

@@ -85,7 +85,9 @@
   function renderMeta() {
     const m = meta();
     $("#meta-generated").textContent = formatDate(m.generatedAt);
-    $("#meta-dataset").textContent = m.sourceDescription || "Network traffic dataset";
+    $("#meta-dataset").textContent =
+      (m.sourceDescription || "Network traffic dataset") +
+      (m.triageMode ? ` · ${m.triageMode.replace(/_/g, " ")}` : "");
     $("#meta-threshold").textContent = String(m.threshold ? Number(m.threshold).toFixed(4) : "0.75");
     $("#meta-source").textContent = `${m.sourceLabel || activeSource} · ${num(m.flowsAvailable || m.totalFlows)} flows`;
     const sniff = status.sniffing || {};
@@ -95,7 +97,9 @@
     $("#repo-link").href = m.repoUrl || "https://github.com/rahulbscys015/ai-ids-cyber-law-mapping";
     $("#profile-link").href = m.profileUrl || "https://github.com/rahulbscys015";
     $("#disclaimer").textContent = m.disclaimer || "Indicative technical triage only. Not legal advice.";
-    $("#alerts-caption").textContent = `Showing ${alerts().length} reported alerts from ${num(m.flaggedFlows)} flagged flows`;
+    $("#alerts-caption").textContent = m.triageMode === "relative_live"
+      ? `Showing ${alerts().length} relative-triage alerts from ${num(m.flaggedFlows)} flagged flows`
+      : `Showing ${alerts().length} reported alerts from ${num(m.flaggedFlows)} flagged flows`;
     $("#traffic-caption").textContent =
       `${num(m.flowsInTable || flows().length)} flows in view · ${num(m.blockedFlows)} matched by block rules · protocol, endpoint and length shown`;
     $("#performance-caption").textContent = m.groundTruth === false

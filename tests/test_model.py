@@ -7,6 +7,7 @@ import pytest
 
 from ai_ids.data import generate_dataset
 from ai_ids.model import IDSModel
+from ai_ids.pipeline import run_detection
 
 
 @pytest.fixture(scope="module")
@@ -24,6 +25,27 @@ def test_prediction_shapes_and_sources(trained_model) -> None:
         set(prediction.detection_sources)
     )
     assert prediction.is_anomaly.sum() > 0
+
+
+def test_relative_top_creates_bounded_live_triage(trained_model) -> None:
+    dataset, model = trained_model
+    live_like = dataset[dataset["label"] == "normal"].head(30)
+    triage = model.predict(live_like, relative_top=3)
+    assert int(triage.is_anomaly.sum()) == 3
+    assert "relative_live" in set(triage.detection_sources)
+    assert triage.threshold < model.threshold
+
+
+def test_pipeline_labels_relative_live_triage(trained_model) -> None:
+    dataset, model = trained_model
+    live_like = dataset[dataset["label"] == "normal"].head(30)
+    result = run_detection(live_like, model, live_like, max_alerts=10, relative_top=3)
+    assert result.summary["triage_mode"] == "relative_live"
+    assert len(result.alerts) >= 3
+    assert all(
+        alert.threshold == pytest.approx(result.summary["threshold"])
+        for alert in result.alerts
+    )
 
 
 def test_save_load_roundtrip(trained_model, tmp_path) -> None:

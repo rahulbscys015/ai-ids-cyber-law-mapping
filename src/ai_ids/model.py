@@ -44,6 +44,7 @@ class PredictionResult:
     confidences: np.ndarray
     severities: np.ndarray
     detection_sources: np.ndarray
+    threshold: float = 0.0
 
     def as_records(self) -> list[dict[str, object]]:
         """Convert to a list of plain dictionaries."""
@@ -151,12 +152,43 @@ class IDSModel:
         transformed = self.preprocessor.transform(dataset[FEATURE_COLUMNS])
         return -self.forest.score_samples(transformed)
 
-    def predict(self, dataset: pd.DataFrame) -> PredictionResult:
-        """Score flows, flag anomalies and assign categories and severities."""
+    def predict(
+        self,
+        dataset: pd.DataFrame,
+        *,
+        threshold_override: float | None = None,
+        relative_top: int | None = None,
+        relative_quantile: float | None = None,
+    ) -> PredictionResult:
+        """Score flows, flag anomalies and assign categories and severities.
+
+        ``threshold_override`` lowers or raises the calibrated anomaly limit for
+        a specific run. ``relative_top`` and ``relative_quantile`` add a bounded
+        within-batch triage queue: the most anomalous flows in the current
+        capture are flagged even when none cross the fixed model threshold. This
+        is intended for live local triage, where no ground truth exists, and is
+        reported separately as ``relative_live`` so it is never mistaken for a
+        calibrated detection.
+        """
         self._require_fitted()
         transformed = self.preprocessor.transform(dataset[FEATURE_COLUMNS])
         scores = -self.forest.score_samples(transformed)
-        anomaly_flags = scores >= self.threshold
+        base_threshold = (
+            float(threshold_override) if threshold_override is not None else self.threshold
+        )
+        anomaly_flags = scores >= base_threshold
+
+        relative_flags = np.zeros(len(scores), dtype=bool)
+        effective_threshold = base_threshold
+        if relative_top is not None and int(relative_top) > 0 and len(scores):
+            count = min(int(relative_top), len(scores))
+            positions = np.argsort(scores)[-count:]
+            relative_flags[positions] = True
+            effective_threshold = min(base_threshold, float(scores[positions].min()))
+        elif relative_quantile is not None and len(scores):
+            cutoff = float(np.quantile(scores, float(relative_quantile)))
+            relative_flags = scores >= cutoff
+            effective_threshold = min(base_threshold, cutoff)
 
         probabilities = self.classifier.predict_proba(transformed)
         best = probabilities.argmax(axis=1)
@@ -165,16 +197,21 @@ class IDSModel:
 
         # Hybrid decision: an alert fires when the unsupervised anomaly detector
         # crosses its calibrated threshold OR the supervised classifier is
-        # confidently assigns a non-normal category. This preserves detection of
-        # low-entropy behaviour (for example periodic beaconing) that looks
-        # benign in a single-flow anomaly score.
+        # confidently assigns a non-normal category. Relative live triage adds a
+        # third, explicitly labelled path for captures with no fixed-threshold
+        # hits.
         classifier_flags = (attacks != "normal") & (
             confidences >= self.classifier_confidence_threshold
         )
-        flags = anomaly_flags | classifier_flags
+        flags = anomaly_flags | classifier_flags | relative_flags
         sources = np.select(
-            [anomaly_flags & classifier_flags, anomaly_flags, classifier_flags],
-            ["both", "isolation_forest", "classifier"],
+            [
+                anomaly_flags & classifier_flags,
+                anomaly_flags & ~classifier_flags,
+                classifier_flags & ~anomaly_flags,
+                relative_flags & ~anomaly_flags & ~classifier_flags,
+            ],
+            ["both", "isolation_forest", "classifier", "relative_live"],
             default="none",
         )
 
@@ -192,14 +229,17 @@ class IDSModel:
             if category == "normal":
                 category = "unknown"
             severity = str(category_severity.get(category, "Medium"))
-            if score >= self.threshold * critical_multiplier:
+            if score >= effective_threshold * critical_multiplier:
                 severity = "Critical"
-            elif score >= self.threshold * high_multiplier and _SEVERITY_ORDER[severity] < 2:
+            elif score >= effective_threshold * high_multiplier and _SEVERITY_ORDER[severity] < 2:
                 severity = "High"
             severities.append(severity)
 
+        relative_only = relative_flags & ~anomaly_flags & ~classifier_flags
         resolved_attacks = np.where(
-            flags & (attacks == "normal"), "unknown", attacks
+            (flags & (attacks == "normal")) | relative_only,
+            "unknown",
+            attacks,
         )
 
         return PredictionResult(
@@ -209,6 +249,7 @@ class IDSModel:
             confidences=confidences,
             severities=np.asarray(severities),
             detection_sources=np.asarray(sources),
+            threshold=effective_threshold,
         )
 
     def save(self, directory: Path | str) -> Path:

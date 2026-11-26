@@ -7,7 +7,7 @@ evaluation, local live-traffic capture and a Wireshark-style SOC dashboard.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange.svg)](https://scikit-learn.org/)
-[![Tests](https://img.shields.io/badge/tests-53%20passed-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-55%20passed-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -51,6 +51,8 @@ See [docs/LOCAL_DASHBOARD.md](docs/LOCAL_DASHBOARD.md) for the full workflow.
 
 - Hybrid detection: anomaly score **or** high-confidence classification, with
   the firing detector recorded (`isolation_forest`, `classifier`, `both`).
+  Live mode additionally produces a bounded relative-triage queue
+  (`relative_live`) so benign captures still yield a reviewable alert list.
 - Real public dataset: NSL-KDD `KDDTrain+` / `KDDTest+` mapped to the project's
   21-feature schema. See [docs/DATASET_REAL.md](docs/DATASET_REAL.md).
 - Local Scapy sniffer aggregates packets into flows, shows them in the dashboard
@@ -65,7 +67,7 @@ See [docs/LOCAL_DASHBOARD.md](docs/LOCAL_DASHBOARD.md) for the full workflow.
 - One-click report bundles: JSON, Markdown, HTML, scored CSV, evaluation, block
   log, firewall commands, summary and ZIP.
 - Static graphs saved under `docs/graphs/` for sample, real and local modes.
-- 53 automated tests covering the original pipeline and the new local runtime.
+- 55 automated tests covering the original pipeline and the new local runtime.
 
 ## Architecture
 
@@ -318,7 +320,7 @@ ai-ids-cyber-law-mapping/
 │   ├── alerting.py, explain.py, law_mapping.py
 │   ├── blocking.py, sniffer.py, local_analysis.py, local_server.py
 │   └── __main__.py
-├── tests/                          # 53 pytest tests
+├── tests/                          # 55 pytest tests
 ├── requirements.txt
 ├── pyproject.toml
 └── LICENSE
@@ -338,7 +340,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Expected result: `53 passed`.
+Expected result: `55 passed`.
 
 Tests cover data generation, model persistence, explanations, legal mapping,
 pipeline, CLI, block rules, flow aggregation, multi-source analysis and the
@@ -352,7 +354,8 @@ local HTTP APIs.
   commands must be reviewed and applied by an administrator/root user.
 - NSL-KDD is a legacy dataset; `unique_dst_ports` and `payload_entropy` are
   documented proxies, and C2/exfiltration classes are absent.
-- Live traffic has no ground truth, so displayed metrics are reference metrics.
+- Live traffic has no ground truth. Its alerts are bounded relative triage,
+  not calibrated detections, and displayed metrics are reference metrics.
 - Explanations describe model sensitivity, not causal proof of an attack.
 - Legal mappings are starting points and must be reviewed for jurisdiction,
   industry and current law.

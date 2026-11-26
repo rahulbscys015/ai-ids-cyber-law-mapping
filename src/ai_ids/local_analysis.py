@@ -63,8 +63,8 @@ SOURCE_CONFIG: dict[str, dict[str, Any]] = {
 
 DISCLAIMER = (
     "Indicative technical triage only. Legal mappings are not legal advice. "
-    "Live traffic has no ground truth; performance figures shown in live mode "
-    "come from the reference model evaluation."
+    "Live traffic has no ground truth; live alerts use bounded relative triage "
+    "and performance figures shown in live mode come from the reference model evaluation."
 )
 
 
@@ -218,6 +218,18 @@ def analyze_source(
     normal = frame[frame[LABEL_COLUMN].astype(str).str.lower() == "normal"]
     if len(normal) < 10:
         normal = frame
+    relative_top = None
+    if source == "live" and settings.live_triage_enabled:
+        # Local captures usually contain only benign traffic, so the calibrated
+        # threshold can produce no alerts. Flag a small, bounded relative triage
+        # queue instead and label it clearly as relative_live.
+        relative_top = max(
+            1,
+            min(
+                int(settings.live_triage_top_n),
+                math.ceil(len(frame) * float(settings.live_triage_percent)),
+            ),
+        )
     result = run_detection(
         dataset=frame,
         model=model,
@@ -225,6 +237,7 @@ def analyze_source(
         settings=settings,
         law_engine=LawMappingEngine(),
         max_alerts=max_alerts,
+        relative_top=relative_top,
     )
     output_dir = PROJECT_ROOT / "outputs" / f"{source}_reports"
     prefix = f"{source}_"
@@ -241,7 +254,10 @@ def analyze_source(
     evaluation = dict(reference)
     evaluation["source"] = source
     if not config.get("ground_truth"):
-        evaluation["note"] = "Live traffic has no ground truth; these are reference-model metrics."
+        evaluation["note"] = (
+            "Live traffic has no ground truth; alerts use bounded relative triage "
+            "and performance figures are reference-model metrics."
+        )
     evaluation_path.write_text(json.dumps(evaluation, indent=2) + "\n", encoding="utf-8")
     paths["scored"] = scored_path
     paths["evaluation"] = evaluation_path
@@ -353,6 +369,7 @@ def build_payload(
             "anomalyRate": float(summary.get("anomaly_rate", 0.0)),
             "threshold": float(summary.get("threshold", 0.0)),
             "alertsReported": int(summary.get("alerts_reported", len(alerts_doc.get("alerts", [])))),
+            "triageMode": str(summary.get("triage_mode", "")),
             "model": summary.get("model", {}),
             "disclaimer": alerts_doc.get("disclaimer", DISCLAIMER),
             "repoUrl": "https://github.com/rahulbscys015/ai-ids-cyber-law-mapping",

@@ -25,14 +25,30 @@ def main() -> None:
     for source in sources():
         try:
             if source == "live":
-                # Static hosting must never embed packets captured on a user's
-                # machine. Keep the live view empty until a local backend run.
+                # Static hosting must never embed packets or alerts captured on
+                # a user's machine. Keep the live view empty until a local
+                # backend run supplies it through the APIs.
                 empty = load_flows("live").iloc[0:0]
-                payloads[source] = build_payload(
+                payload = build_payload(
                     source,
                     traffic_limit=2500,
                     frame_override=empty,
                 )
+                payload["alerts"] = []
+                payload["meta"]["generatedAt"] = "—"
+                payload["meta"]["totalFlows"] = 0
+                payload["meta"]["flaggedFlows"] = 0
+                payload["meta"]["anomalyRate"] = 0
+                payload["meta"]["threshold"] = 0
+                payload["meta"]["alertsReported"] = 0
+                payload["meta"]["triageMode"] = ""
+                for chart in ("categories", "frameworks", "protocols", "services", "talkers", "ports"):
+                    payload["charts"][chart] = {"labels": [], "values": []}
+                payload["charts"]["severity"] = {
+                    "labels": ["Critical", "High", "Medium"],
+                    "values": [0, 0, 0],
+                }
+                payloads[source] = payload
             else:
                 payloads[source] = build_payload(source, traffic_limit=2500)
         except Exception as exc:

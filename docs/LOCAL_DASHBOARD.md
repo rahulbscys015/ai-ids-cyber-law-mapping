@@ -85,6 +85,14 @@ To generate traffic for a test, browse a website, run `ping`, or send DNS
 requests while the capture is active. If no packets arrive, the dashboard says
 so instead of leaving an empty table unexplained.
 
+Normal local traffic rarely crosses the fixed model threshold. Live mode
+therefore adds **bounded relative triage**: the most anomalous flows in the
+current capture are flagged, capped by `live_triage_top_n` and
+`live_triage_percent` in `config/detection.json`. These alerts are labelled
+`relative_live` in the dataset line and alert feed. They are a review queue,
+not calibrated detections, and are separate from the held-out metrics shown for
+Sample and Real modes.
+
 On Windows, raw capture needs Npcap and usually administrator rights. If the
 driver is missing, the dashboard shows the Scapy/Npcap error and remains usable
 in Sample and Real modes. Loopback-only capture can be attempted with the BPF

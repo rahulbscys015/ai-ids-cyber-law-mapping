@@ -152,8 +152,12 @@ The resulting `data/live_traffic.csv` uses the same 21 model features plus
 Wireshark-style metadata (`timestamp`, endpoints, ports, protocol, service,
 flag, packet count, blocked state, matched rules and info). Live flows have no
 ground-truth labels, so detection is scored with the saved model and the
-dashboard displays reference-model metrics with an explicit note. Stopping a
-capture automatically rescore the live CSV and refresh alerts.
+dashboard displays reference-model metrics with an explicit note. Benign local
+traffic usually falls below the calibrated threshold, so live analysis also
+flags a small bounded relative queue (2% of flows, capped at 10 by default) and
+labels it `relative_live`. This is an analyst review queue, not a calibrated
+detection claim. Stopping a capture automatically rescores the live CSV and
+refresh alerts.
 
 Live-mode limitations:
 
