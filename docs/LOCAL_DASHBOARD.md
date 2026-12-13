@@ -25,10 +25,9 @@ server; active sniffing is stopped and the last capture is flushed before exit.
 
 ## Static GitHub Pages view
 
-The private `ai-ids-dashboard` repository contains the same static UI. Its
-intended Pages URL is `https://rahulbscys015.github.io/ai-ids-dashboard/`, but
-it is unavailable while the source repository is private on this account. You
-can preview the same files locally with any static server. The Sample, Real and
+The `ai-ids-dashboard` repository contains the same static UI, published at
+`https://rahulbscys015.github.io/ai-ids-dashboard/`. You can also preview the
+same files locally with any static server. The Sample, Real and
 Live buttons switch between data embedded in `dashboard/data.js`. Sniffing,
 block-rule management, analysis and report generation require the local server
 because a browser cannot capture packets or write files.

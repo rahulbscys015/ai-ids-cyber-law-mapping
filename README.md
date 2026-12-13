@@ -3,7 +3,7 @@
 Machine-learning intrusion detection with explainable alerts, real public-data
 evaluation, local live-traffic capture and a Wireshark-style SOC dashboard.
 
-**Intended static dashboard (currently unavailable while the source repo is private):** [https://rahulbscys015.github.io/ai-ids-dashboard/](https://rahulbscys015.github.io/ai-ids-dashboard/). Use the local backend or the static preview instructions below.
+**Live static dashboard:** [https://rahulbscys015.github.io/ai-ids-dashboard/](https://rahulbscys015.github.io/ai-ids-dashboard/)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange.svg)](https://scikit-learn.org/)
